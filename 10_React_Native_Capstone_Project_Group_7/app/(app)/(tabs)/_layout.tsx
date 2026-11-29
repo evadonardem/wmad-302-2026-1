@@ -28,9 +28,11 @@ function FloatingCommandNavbar() {
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [budgetIdx, setBudgetIdx] = useState(0);
 
+  const cartTotal = Number((totals as any)?.total ?? (totals as any)?.finalTotal ?? (totals as any)?.grandTotal ?? (totals as any)?.subtotal ?? 0);
+  const cartQty = Number((totals as any)?.totalQuantity ?? (totals as any)?.itemCount ?? 0);
   const activeBudget = BUDGET_CAPS[budgetIdx];
-  const budgetRatio = activeBudget ? Math.min(1.2, totals.total / activeBudget) : 0;
-  const overBudget = activeBudget !== null && totals.total > activeBudget;
+  const budgetRatio = activeBudget ? Math.min(1.2, cartTotal / activeBudget) : 0;
+  const overBudget = activeBudget !== null && cartTotal > activeBudget;
 
   return (
     <View style={styles.floatingOuter}>
@@ -136,7 +138,7 @@ function FloatingCommandNavbar() {
           >
             <Icon source="cart" size={15} color="#FFFFFF" />
             <Text variant="labelSmall" style={{ color: '#FFFFFF', fontWeight: '900' }}>
-              {totals.totalQuantity} • ${totals.total.toFixed(0)}
+              {cartTotalQuantity} • ${cartTotal.toFixed(0)}
             </Text>
           </Pressable>
 
@@ -234,7 +236,7 @@ export default function AppTabsLayout() {
           name="cart"
           options={{
             title: 'Cart',
-            tabBarBadge: totals.totalQuantity > 0 ? totals.totalQuantity : undefined,
+            tabBarBadge: cartTotalQuantity > 0 ? cartTotalQuantity : undefined,
             tabBarIcon: ({ color, size }) => <Icon source="cart-outline" color={color} size={size} />,
           }}
         />
