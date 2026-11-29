@@ -1,91 +1,99 @@
-/**
- * Search Screen - Marketplace
- * Debounced search, category/brand/price-range filters, sorting, and pagination
- */
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
-  Text,
   ScrollView,
-  FlatList,
-  TouchableOpacity,
-  Image,
-  ActivityIndicator,
+  StyleSheet,
+  useWindowDimensions,
+  Platform,
 } from 'react-native';
-import { useWindowDimensions } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
 import {
-  Card,
+  Searchbar,
+  Text,
   Chip,
   Button,
-  TextInput as PaperTextInput,
-  Snackbar,
+  Card,
+  IconButton,
   useTheme,
+  ActivityIndicator,
+  Divider,
+  Snackbar,
+  Surface,
 } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { productApi } from '@/services/productApi';
 import { useCart } from '@/context/CartContext';
+import { useMarketplace } from '@/context/MarketplaceContext';
 import { Product } from '@/types/product';
+import { ProductQuickViewModal } from '@/components/ProductQuickViewModal';
+import { ProductCompareModal } from '@/components/ProductCompareModal';
 
-type SortOption = 'rating' | 'price-asc' | 'price-desc' | 'discount';
-type PriceRangeOption = 'all' | 'under-50' | '50-200' | 'over-200';
+const TRENDING_TERMS = ['iPhone', 'Laptop', 'Skincare', 'Watch', 'Shoes', 'Fragrance'];
+
+type SortOption = 'relevance' | 'price-asc' | 'price-desc' | 'rating-desc' | 'discount-desc';
+
+const SORT_LABELS: { key: SortOption; label: string }[] = [
+  { key: 'relevance', label: 'Relevance' },
+  { key: 'price-asc', label: 'Price: Low to High' },
+  { key: 'price-desc', label: 'Price: High to Low' },
+  { key: 'rating-desc', label: 'Top Rated' },
+  { key: 'discount-desc', label: 'Biggest Discount' },
+];
 
 export default function SearchScreen() {
-  const router = useRouter();
   const theme = useTheme();
-  const { width } = useWindowDimensions();
-  const containerWidth = Math.min(width, 1320);
-  const numCols = width >= 1100 ? 5 : width >= 768 ? 3 : 2;
-  const CARD_WIDTH = (containerWidth - 32 - (numCols - 1) * 12) / numCols;
-  const params = useLocalSearchParams<{ category?: string }>();
+  const router = useRouter();
+  const params = useLocalSearchParams<{ category?: string; q?: string }>();
   const { addToCart } = useCart();
+  const {
+    toggleWishlist,
+    isWishlisted,
+    recentSearches,
+    addRecentSearch,
+    clearRecentSearches,
+  } = useMarketplace();
 
-  const [query, setQuery] = useState<string>('');
-  const [debouncedQuery, setDebouncedQuery] = useState<string>('');
-  const [rawProducts, setRawProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<{ slug: string; name: string }[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(
-    params.category || null
-  );
-  const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
-  const [priceRange, setPriceRange] = useState<PriceRangeOption>('all');
-  const [sortBy, setSortBy] = useState<SortOption>('rating');
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width >= 900;
+
+  const [query, setQuery] = useState(params.q || '');
+  const [debouncedQuery, setDebouncedQuery] = useState(params.q || '');
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>(params.category || 'all');
+  const [minRating, setMinRating] = useState<number>(0);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
+  const [inStockOnly, setInStockOnly] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<SortOption>('relevance');
+  const [showMobileFilters, setShowMobileFilters] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [snackbarMsg, setSnackbarMsg] = useState<string>('');
 
-  // Sync incoming category route param
-  useEffect(() => {
-    if (params.category) {
-      setSelectedCategory(params.category);
-    }
-  }, [params.category]);
+  // Quick View & Product Comparison states
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [compareList, setCompareList] = useState<Product[]>([]);
+  const [compareVisible, setCompareVisible] = useState<boolean>(false);
 
-  // Debounce search input (400ms)
+  useEffect(() => {
+    if (params.category) setSelectedCategory(params.category);
+    if (params.q) {
+      setQuery(params.q);
+      setDebouncedQuery(params.q);
+    }
+  }, [params.category, params.q]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedQuery(query.trim());
-    }, 400);
+    }, 350);
     return () => clearTimeout(timer);
   }, [query]);
 
-  // Load category list once
   useEffect(() => {
     productApi
       .getCategories()
-      .then((raw) => {
-        const mapped = (raw as unknown[]).slice(0, 14).map((entry) => {
-          if (typeof entry === 'string') {
-            return {
-              slug: entry,
-              name: entry.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-            };
-          }
-          const obj = entry as { slug?: string; name?: string };
-          const slug = obj.slug || obj.name || 'general';
-          const name = obj.name || slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
-          return { slug, name };
-        });
-        setCategories(mapped);
+      .then((cats) => {
+        const normalized = cats.map((c: any) => (typeof c === 'string' ? c : c.slug || c.name));
+        setCategories(normalized);
       })
       .catch(() => {});
   }, []);
@@ -93,376 +101,607 @@ export default function SearchScreen() {
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
+      let list: Product[] = [];
       if (debouncedQuery) {
-        const res = await productApi.searchProducts(debouncedQuery, { limit: 50 });
-        setRawProducts(res.products);
-      } else if (selectedCategory) {
-        const res = await productApi.getProductsByCategory(selectedCategory, { limit: 50 });
-        setRawProducts(res.products);
+        const res = await productApi.searchProducts(debouncedQuery, 50, 0);
+        list = res.products;
+        addRecentSearch(debouncedQuery);
+      } else if (selectedCategory && selectedCategory !== 'all') {
+        const res = await productApi.getProductsByCategory(selectedCategory, 50, 0);
+        list = res.products;
       } else {
-        const res = await productApi.getProducts({ limit: 40, skip: 0 });
-        setRawProducts(res.products);
+        const res = await productApi.getProducts(40, 0);
+        list = res.products;
       }
+      setProducts(list);
     } catch {
-      setRawProducts([]);
+      setProducts([]);
     } finally {
       setLoading(false);
     }
-  }, [debouncedQuery, selectedCategory]);
+  }, [debouncedQuery, selectedCategory, addRecentSearch]);
 
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
 
-  // Extract unique brands from current result set
-  const availableBrands = useMemo(() => {
-    const set = new Set<string>();
-    rawProducts.forEach((p) => {
-      if (p.brand) set.add(p.brand);
-    });
-    return Array.from(set).slice(0, 10);
-  }, [rawProducts]);
-
-  // Apply local filters (category when searching, brand, price range) & sort
   const filteredProducts = useMemo(() => {
-    let list = [...rawProducts];
+    let result = [...products];
 
-    if (selectedCategory && debouncedQuery) {
-      list = list.filter((p) => p.category === selectedCategory);
+    if (debouncedQuery && selectedCategory !== 'all') {
+      result = result.filter(
+        (p) => p.category.toLowerCase() === selectedCategory.toLowerCase()
+      );
     }
-    if (selectedBrand) {
-      list = list.filter((p) => p.brand === selectedBrand);
+    if (minRating > 0) {
+      result = result.filter((p) => p.rating >= minRating);
     }
-    if (priceRange === 'under-50') {
-      list = list.filter((p) => p.price < 50);
-    } else if (priceRange === '50-200') {
-      list = list.filter((p) => p.price >= 50 && p.price <= 200);
-    } else if (priceRange === 'over-200') {
-      list = list.filter((p) => p.price > 200);
+    if (maxPrice !== null) {
+      result = result.filter((p) => p.price <= maxPrice);
+    }
+    if (inStockOnly) {
+      result = result.filter((p) => p.stock > 0);
     }
 
     switch (sortBy) {
       case 'price-asc':
-        list.sort((a, b) => a.price - b.price);
+        result.sort((a, b) => a.price - b.price);
         break;
       case 'price-desc':
-        list.sort((a, b) => b.price - a.price);
+        result.sort((a, b) => b.price - a.price);
         break;
-      case 'discount':
-        list.sort((a, b) => b.discountPercentage - a.discountPercentage);
+      case 'rating-desc':
+        result.sort((a, b) => b.rating - a.rating);
         break;
-      case 'rating':
+      case 'discount-desc':
+        result.sort((a, b) => (b.discountPercentage || 0) - (a.discountPercentage || 0));
+        break;
       default:
-        list.sort((a, b) => b.rating - a.rating);
         break;
     }
 
-    return list;
-  }, [rawProducts, selectedCategory, debouncedQuery, selectedBrand, priceRange, sortBy]);
+    return result;
+  }, [products, debouncedQuery, selectedCategory, minRating, maxPrice, inStockOnly, sortBy]);
 
-  const clearAllFilters = () => {
-    setQuery('');
-    setDebouncedQuery('');
-    setSelectedCategory(null);
-    setSelectedBrand(null);
-    setPriceRange('all');
-    setSortBy('rating');
+  const activeFilterCount =
+    (selectedCategory !== 'all' ? 1 : 0) +
+    (minRating > 0 ? 1 : 0) +
+    (maxPrice !== null ? 1 : 0) +
+    (inStockOnly ? 1 : 0) +
+    (sortBy !== 'relevance' ? 1 : 0);
+
+  const resetAllFilters = () => {
+    setSelectedCategory('all');
+    setMinRating(0);
+    setMaxPrice(null);
+    setInStockOnly(false);
+    setSortBy('relevance');
   };
 
-  return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      {/* Header Search Input */}
-      <View
-        style={{
-          backgroundColor: theme.colors.primary,
-          paddingTop: 48,
-          paddingBottom: 14,
-          paddingHorizontal: 16,
-        }}
-      >
-        <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '700', marginBottom: 10 }}>
-          Search & Filter
+  const toggleCompare = (product: Product) => {
+    setCompareList((prev) => {
+      const exists = prev.some((p) => p.id === product.id);
+      if (exists) return prev.filter((p) => p.id !== product.id);
+      if (prev.length >= 3) {
+        setSnackbarMsg('You can compare up to 3 products at a time.');
+        return prev;
+      }
+      setSnackbarMsg(`Added "${product.title}" to Compare tray.`);
+      return [...prev, product];
+    });
+  };
+
+  const containerWidth = Math.min(width, 1320);
+  const gridAvailableWidth = isDesktop ? containerWidth - 290 - 48 : containerWidth - 32;
+  const numCols = isDesktop ? (gridAvailableWidth >= 820 ? 3 : 2) : width >= 600 ? 3 : 2;
+  const cardWidth = Math.max(150, (gridAvailableWidth - (numCols - 1) * 12) / numCols);
+
+  const FilterPanel = (
+    <Surface
+      elevation={1}
+      style={[
+        styles.filterSidebar,
+        {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.outlineVariant,
+          width: isDesktop ? 275 : '100%',
+        },
+      ]}
+    >
+      <View style={styles.filterHeaderRow}>
+        <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+          Filters & Sort
         </Text>
-        <PaperTextInput
-          mode="outlined"
-          placeholder="Search products, brands, keywords..."
-          value={query}
-          onChangeText={setQuery}
-          style={{ backgroundColor: '#FFFFFF', height: 46 }}
-          left={<PaperTextInput.Icon icon="magnify" />}
-          right={
-            query ? (
-              <PaperTextInput.Icon icon="close" onPress={() => setQuery('')} />
-            ) : undefined
-          }
-        />
+        {activeFilterCount > 0 && (
+          <Button compact mode="text" onPress={resetAllFilters}>
+            Reset ({activeFilterCount})
+          </Button>
+        )}
       </View>
 
-      {/* Filter & Sort Controls */}
-      <View style={{ backgroundColor: theme.colors.surface, paddingVertical: 10 }}>
-        {/* Category Chips */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 14, marginBottom: 8 }}
-        >
+      <Divider style={{ marginVertical: 10 }} />
+
+      {/* Sort By */}
+      <Text variant="labelLarge" style={styles.filterSectionLabel}>
+        Sort By
+      </Text>
+      <View style={styles.chipWrap}>
+        {SORT_LABELS.map((s) => (
           <Chip
-            selected={selectedCategory === null}
-            onPress={() => {
-              setSelectedCategory(null);
-              setSelectedBrand(null);
-            }}
-            style={{ marginRight: 6 }}
+            key={s.key}
+            compact
+            selected={sortBy === s.key}
+            onPress={() => setSortBy(s.key)}
+          >
+            {s.label}
+          </Chip>
+        ))}
+      </View>
+
+      <Divider style={{ marginVertical: 12 }} />
+
+      {/* Price Ceiling */}
+      <Text variant="labelLarge" style={styles.filterSectionLabel}>
+        Price Range
+      </Text>
+      <View style={styles.chipWrap}>
+        {[
+          { label: 'Any Price', val: null },
+          { label: 'Under $50', val: 50 },
+          { label: 'Under $150', val: 150 },
+          { label: 'Under $500', val: 500 },
+        ].map((p) => (
+          <Chip
+            key={p.label}
+            compact
+            selected={maxPrice === p.val}
+            onPress={() => setMaxPrice(p.val)}
+          >
+            {p.label}
+          </Chip>
+        ))}
+      </View>
+
+      <Divider style={{ marginVertical: 12 }} />
+
+      {/* Minimum Rating & Availability */}
+      <Text variant="labelLarge" style={styles.filterSectionLabel}>
+        Rating & Stock
+      </Text>
+      <View style={styles.chipWrap}>
+        {[0, 4, 4.5].map((r) => (
+          <Chip
+            key={r}
+            compact
+            icon={r > 0 ? 'star' : undefined}
+            selected={minRating === r}
+            onPress={() => setMinRating(r)}
+          >
+            {r === 0 ? 'All Ratings' : `${r}+ Stars`}
+          </Chip>
+        ))}
+        <Chip
+          compact
+          icon="check-circle-outline"
+          selected={inStockOnly}
+          onPress={() => setInStockOnly((v) => !v)}
+        >
+          In Stock Only
+        </Chip>
+      </View>
+
+      <Divider style={{ marginVertical: 12 }} />
+
+      {/* Categories */}
+      <Text variant="labelLarge" style={styles.filterSectionLabel}>
+        Category
+      </Text>
+      <ScrollView
+        style={{ maxHeight: isDesktop ? 260 : 140 }}
+        nestedScrollEnabled
+        showsVerticalScrollIndicator
+      >
+        <View style={styles.chipWrap}>
+          <Chip
+            compact
+            selected={selectedCategory === 'all'}
+            onPress={() => setSelectedCategory('all')}
           >
             All Categories
           </Chip>
           {categories.map((cat) => (
             <Chip
-              key={cat.slug}
-              selected={selectedCategory === cat.slug}
-              onPress={() => {
-                setSelectedCategory(selectedCategory === cat.slug ? null : cat.slug);
-                setSelectedBrand(null);
-              }}
-              style={{ marginRight: 6 }}
+              key={cat}
+              compact
+              selected={selectedCategory === cat}
+              onPress={() => setSelectedCategory(cat)}
             >
-              {cat.name}
+              {cat.replace(/-/g, ' ')}
             </Chip>
           ))}
-        </ScrollView>
+        </View>
+      </ScrollView>
+    </Surface>
+  );
 
-        {/* Price Range & Sort Row */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 14 }}
-        >
-          <Chip
-            icon="sort"
-            selected={sortBy === 'rating'}
-            onPress={() => setSortBy('rating')}
-            style={{ marginRight: 6 }}
-          >
-            Top Rated
-          </Chip>
-          <Chip
-            selected={sortBy === 'price-asc'}
-            onPress={() => setSortBy('price-asc')}
-            style={{ marginRight: 6 }}
-          >
-            Price: Low-High
-          </Chip>
-          <Chip
-            selected={sortBy === 'price-desc'}
-            onPress={() => setSortBy('price-desc')}
-            style={{ marginRight: 6 }}
-          >
-            Price: High-Low
-          </Chip>
-          <Chip
-            selected={sortBy === 'discount'}
-            onPress={() => setSortBy('discount')}
-            style={{ marginRight: 6 }}
-          >
-            Biggest Discount
-          </Chip>
-          <Chip
-            selected={priceRange === 'under-50'}
-            onPress={() => setPriceRange(priceRange === 'under-50' ? 'all' : 'under-50')}
-            style={{ marginRight: 6 }}
-          >
-            Under $50
-          </Chip>
-          <Chip
-            selected={priceRange === '50-200'}
-            onPress={() => setPriceRange(priceRange === '50-200' ? 'all' : '50-200')}
-            style={{ marginRight: 6 }}
-          >
-            $50 - $200
-          </Chip>
-          <Chip
-            selected={priceRange === 'over-200'}
-            onPress={() => setPriceRange(priceRange === 'over-200' ? 'all' : 'over-200')}
-            style={{ marginRight: 6 }}
-          >
-            $200+
-          </Chip>
-        </ScrollView>
-
-        {/* Brand Chips (if available) */}
-        {availableBrands.length > 0 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 14, marginTop: 8 }}
-          >
-            {availableBrands.map((brand) => (
-              <Chip
-                key={brand}
-                compact
-                selected={selectedBrand === brand}
-                onPress={() => setSelectedBrand(selectedBrand === brand ? null : brand)}
-                style={{ marginRight: 6 }}
+  return (
+    <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.pageContainer,
+          { maxWidth: 1320, width: '100%', alignSelf: 'center' },
+        ]}
+      >
+        {/* Top Search Header */}
+        <View style={styles.searchHeader}>
+          <View style={styles.searchBarRow}>
+            <Searchbar
+              placeholder="Search products, brands, or categories..."
+              value={query}
+              onChangeText={setQuery}
+              style={[styles.searchbar, { backgroundColor: theme.colors.surface }]}
+            />
+            {!isDesktop && (
+              <Button
+                mode={showMobileFilters || activeFilterCount > 0 ? 'contained' : 'outlined'}
+                icon="tune-variant"
+                onPress={() => setShowMobileFilters((v) => !v)}
+                style={{ justifyContent: 'center' }}
               >
-                {brand}
+                {activeFilterCount > 0 ? `Filters (${activeFilterCount})` : 'Filters'}
+              </Button>
+            )}
+          </View>
+
+          {/* Trending & Recent Search Pills */}
+          <View style={styles.suggestionsRow}>
+            <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant, fontWeight: '700' }}>
+              Trending:
+            </Text>
+            {TRENDING_TERMS.map((term) => (
+              <Chip
+                key={term}
+                compact
+                mode="outlined"
+                onPress={() => setQuery(term)}
+              >
+                {term}
               </Chip>
             ))}
-          </ScrollView>
-        )}
-      </View>
-
-      {/* Results Header */}
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          paddingHorizontal: 16,
-          paddingVertical: 10,
-        }}
-      >
-        <Text style={{ fontSize: 13, fontWeight: '600', color: theme.colors.onSurfaceVariant }}>
-          {filteredProducts.length} {filteredProducts.length === 1 ? 'result' : 'results'} found
-        </Text>
-        {(query || selectedCategory || selectedBrand || priceRange !== 'all') && (
-          <TouchableOpacity onPress={clearAllFilters}>
-            <Text style={{ fontSize: 13, fontWeight: '600', color: theme.colors.primary }}>
-              Reset Filters
-            </Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* Results List */}
-      {loading ? (
-        <ActivityIndicator size="large" color={theme.colors.primary} style={{ marginTop: 40 }} />
-      ) : filteredProducts.length === 0 ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
-          <MaterialCommunityIcons
-            name="magnify-close"
-            size={56}
-            color={theme.colors.onSurfaceVariant}
-          />
-          <Text
-            style={{
-              fontSize: 17,
-              fontWeight: '700',
-              color: theme.colors.onSurface,
-              marginTop: 12,
-            }}
-          >
-            No matching products
-          </Text>
-          <Text
-            style={{
-              fontSize: 13,
-              color: theme.colors.onSurfaceVariant,
-              textAlign: 'center',
-              marginTop: 4,
-              marginBottom: 16,
-            }}
-          >
-            Try adjusting your search keywords, category, or price range.
-          </Text>
-          <Button mode="contained" onPress={clearAllFilters}>
-            Clear All Filters
-          </Button>
-        </View>
-      ) : (
-        <FlatList
-          data={filteredProducts}
-          keyExtractor={(item) => String(item.id)}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
-          renderItem={({ item }) => {
-            const discounted = item.price * (1 - (item.discountPercentage || 0) / 100);
-            return (
-              <Card
-                style={{
-                  marginBottom: 12,
-                  backgroundColor: theme.colors.surface,
-                  borderRadius: 12,
-                }}
-                elevation={2}
-              >
-                <TouchableOpacity
-                  onPress={() => router.push(`/(app)/product/${item.id}`)}
-                  style={{ flexDirection: 'row', padding: 12, alignItems: 'center' }}
+            {recentSearches.length > 0 && (
+              <>
+                <Text
+                  variant="labelMedium"
+                  style={{ color: theme.colors.onSurfaceVariant, fontWeight: '700', marginLeft: 8 }}
                 >
-                  <Image
-                    source={{ uri: item.thumbnail }}
-                    style={{ width: 84, height: 84, borderRadius: 10, backgroundColor: '#F1F3F4' }}
-                    resizeMode="cover"
-                  />
-                  <View style={{ flex: 1, marginLeft: 12 }}>
-                    <Text
-                      numberOfLines={1}
-                      style={{ fontSize: 15, fontWeight: '700', color: theme.colors.onSurface }}
+                  Recent:
+                </Text>
+                {recentSearches.slice(0, 4).map((rs) => (
+                  <Chip
+                    key={rs}
+                    compact
+                    icon="history"
+                    onPress={() => setQuery(rs)}
+                  >
+                    {rs}
+                  </Chip>
+                ))}
+                <Button compact mode="text" onPress={clearRecentSearches}>
+                  Clear
+                </Button>
+              </>
+            )}
+          </View>
+        </View>
+
+        {/* Mobile Collapsible Filter Panel */}
+        {!isDesktop && showMobileFilters && (
+          <View style={{ marginBottom: 14 }}>{FilterPanel}</View>
+        )}
+
+        {/* Main Content Area: Sidebar (Desktop) + Results Grid */}
+        <View style={[styles.mainRow, { flexDirection: isDesktop ? 'row' : 'column' }]}>
+          {isDesktop && FilterPanel}
+
+          <View style={{ flex: 1 }}>
+            {/* Results Summary & Active Filter Chips */}
+            <View style={styles.resultsToolbar}>
+              <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+                {loading
+                  ? 'Searching catalog...'
+                  : `${filteredProducts.length} Product${filteredProducts.length === 1 ? '' : 's'} Found`}
+              </Text>
+              {selectedCategory !== 'all' && (
+                <Chip compact onClose={() => setSelectedCategory('all')}>
+                  Category: {selectedCategory}
+                </Chip>
+              )}
+              {maxPrice !== null && (
+                <Chip compact onClose={() => setMaxPrice(null)}>
+                  Under ${maxPrice}
+                </Chip>
+              )}
+              {minRating > 0 && (
+                <Chip compact onClose={() => setMinRating(0)}>
+                  {minRating}+ Stars
+                </Chip>
+              )}
+              {inStockOnly && (
+                <Chip compact onClose={() => setInStockOnly(false)}>
+                  In Stock
+                </Chip>
+              )}
+            </View>
+
+            {loading ? (
+              <View style={styles.centerBox}>
+                <ActivityIndicator size="large" />
+                <Text style={{ marginTop: 10 }}>Loading curated products...</Text>
+              </View>
+            ) : filteredProducts.length === 0 ? (
+              <Surface style={styles.emptyBox} elevation={1}>
+                <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+                  No matching products found
+                </Text>
+                <Text
+                  variant="bodyMedium"
+                  style={{ color: theme.colors.onSurfaceVariant, textAlign: 'center', marginVertical: 6 }}
+                >
+                  Try adjusting your search keywords or clearing active filters.
+                </Text>
+                <Button mode="contained" onPress={resetAllFilters} style={{ marginTop: 6 }}>
+                  Reset All Filters
+                </Button>
+              </Surface>
+            ) : (
+              <View style={styles.grid}>
+                {filteredProducts.map((item) => {
+                  const discounted = item.price * (1 - (item.discountPercentage || 0) / 100);
+                  const compared = compareList.some((p) => p.id === item.id);
+                  return (
+                    <Card
+                      key={item.id}
+                      style={[styles.card, { width: cardWidth }]}
+                      onPress={() => router.push(`/(app)/product/${item.id}`)}
                     >
-                      {item.title}
-                    </Text>
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        color: theme.colors.onSurfaceVariant,
-                        marginTop: 2,
-                      }}
-                    >
-                      {item.brand ? `${item.brand} • ` : ''}
-                      {item.category}
-                    </Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-                      <MaterialCommunityIcons name="star" size={14} color="#F9AB00" />
-                      <Text
-                        style={{
-                          fontSize: 12,
-                          color: theme.colors.onSurfaceVariant,
-                          marginLeft: 4,
-                        }}
-                      >
-                        {item.rating.toFixed(1)} ({item.stock} in stock)
-                      </Text>
-                    </View>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginTop: 8,
-                      }}
-                    >
-                      <Text
-                        style={{ fontSize: 16, fontWeight: '700', color: theme.colors.primary }}
-                      >
-                        ${discounted.toFixed(2)}
-                      </Text>
-                      <Button
-                        mode="contained-tonal"
-                        compact
-                        icon="cart-plus"
-                        onPress={() => {
-                          addToCart(item, 1);
-                          setSnackbarMsg(`Added "${item.title}" to cart`);
-                        }}
-                      >
-                        Add
-                      </Button>
-                    </View>
-                  </View>
-                </TouchableOpacity>
-              </Card>
-            );
-          }}
-        />
+                      <View>
+                        <Card.Cover source={{ uri: item.thumbnail }} style={styles.cardCover} />
+                        <View style={styles.cardTopActions}>
+                          <IconButton
+                            icon={isWishlisted(item.id) ? 'heart' : 'heart-outline'}
+                            iconColor={isWishlisted(item.id) ? theme.colors.error : theme.colors.onSurface}
+                            size={18}
+                            style={[styles.floatingIcon, { backgroundColor: theme.colors.surface }]}
+                            onPress={() => toggleWishlist(item.id)}
+                          />
+                          <IconButton
+                            icon="eye-outline"
+                            size={18}
+                            style={[styles.floatingIcon, { backgroundColor: theme.colors.surface }]}
+                            onPress={() => setQuickViewProduct(item)}
+                          />
+                          <IconButton
+                            icon={compared ? 'scale-balance' : 'compare-horizontal'}
+                            iconColor={compared ? theme.colors.primary : theme.colors.onSurface}
+                            size={18}
+                            style={[styles.floatingIcon, { backgroundColor: theme.colors.surface }]}
+                            onPress={() => toggleCompare(item)}
+                          />
+                        </View>
+                      </View>
+
+                      <Card.Content style={styles.cardContent}>
+                        <Text variant="labelSmall" style={{ color: theme.colors.primary, textTransform: 'uppercase' }}>
+                          {item.category}
+                        </Text>
+                        <Text variant="titleSmall" numberOfLines={2} style={styles.cardTitle}>
+                          {item.title}
+                        </Text>
+                        <View style={styles.priceRow}>
+                          <Text variant="titleMedium" style={{ fontWeight: '800', color: theme.colors.primary }}>
+                            ${discounted.toFixed(2)}
+                          </Text>
+                          <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                            ★ {item.rating.toFixed(1)}
+                          </Text>
+                        </View>
+                        <Button
+                          mode="contained-tonal"
+                          compact
+                          icon="cart-plus"
+                          style={{ marginTop: 8 }}
+                          disabled={item.stock <= 0}
+                          onPress={() => {
+                            addToCart(item, 1);
+                            setSnackbarMsg(`Added "${item.title}" to cart!`);
+                          }}
+                        >
+                          {item.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
+                        </Button>
+                      </Card.Content>
+                    </Card>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+        </View>
+      </ScrollView>
+
+      {/* Floating Product Compare Bar */}
+      {compareList.length > 0 && (
+        <Surface
+          elevation={4}
+          style={[styles.compareBar, { backgroundColor: theme.colors.inverseSurface }]}
+        >
+          <Text style={{ color: theme.colors.inverseOnSurface, fontWeight: '700' }}>
+            {compareList.length} selected for comparison
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button
+              mode="text"
+              textColor={theme.colors.inverseOnSurface}
+              onPress={() => setCompareList([])}
+            >
+              Clear
+            </Button>
+            <Button mode="contained" onPress={() => setCompareVisible(true)}>
+              Compare Now
+            </Button>
+          </View>
+        </Surface>
       )}
+
+      <ProductQuickViewModal
+        product={quickViewProduct}
+        visible={!!quickViewProduct}
+        onDismiss={() => setQuickViewProduct(null)}
+        onAddToCart={(p) => {
+          addToCart(p, 1);
+          setSnackbarMsg(`Added "${p.title}" to cart!`);
+        }}
+        onViewFullDetails={(id) => router.push(`/(app)/product/${id}`)}
+      />
+
+      <ProductCompareModal
+        products={compareList}
+        visible={compareVisible}
+        onDismiss={() => setCompareVisible(false)}
+        onRemoveProduct={(id) =>
+          setCompareList((prev) => prev.filter((p) => p.id !== id))
+        }
+        onAddToCart={(p) => {
+          addToCart(p, 1);
+          setSnackbarMsg(`Added "${p.title}" to cart!`);
+        }}
+      />
 
       <Snackbar
         visible={!!snackbarMsg}
         onDismiss={() => setSnackbarMsg('')}
-        duration={2000}
-        action={{ label: 'Cart', onPress: () => router.push('/(app)/(tabs)/cart') }}
+        duration={2200}
       >
         {snackbarMsg}
       </Snackbar>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  pageContainer: {
+    padding: 16,
+    paddingBottom: 90,
+  },
+  searchHeader: {
+    marginBottom: 14,
+  },
+  searchBarRow: {
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'center',
+  },
+  searchbar: {
+    flex: 1,
+    borderRadius: 14,
+    elevation: 1,
+  },
+  suggestionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 10,
+  },
+  mainRow: {
+    gap: 18,
+    alignItems: 'flex-start',
+  },
+  filterSidebar: {
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+  filterHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  filterSectionLabel: {
+    fontWeight: '700',
+    marginBottom: 6,
+  },
+  chipWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  resultsToolbar: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  card: {
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
+  cardCover: {
+    height: 150,
+  },
+  cardTopActions: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    gap: 2,
+  },
+  floatingIcon: {
+    margin: 0,
+    opacity: 0.92,
+  },
+  cardContent: {
+    paddingTop: 10,
+  },
+  cardTitle: {
+    fontWeight: '700',
+    marginTop: 2,
+    minHeight: 38,
+  },
+  priceRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  centerBox: {
+    paddingVertical: 60,
+    alignItems: 'center',
+  },
+  emptyBox: {
+    padding: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+  },
+  compareBar: {
+    position: 'absolute',
+    bottom: 16,
+    left: 16,
+    right: 16,
+    maxWidth: 620,
+    alignSelf: 'center',
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+});
