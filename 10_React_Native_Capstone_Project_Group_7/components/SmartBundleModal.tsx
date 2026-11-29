@@ -66,7 +66,7 @@ export function SmartBundleModal({ visible, onDismiss, onBundleAdded }: Props) {
 
   const handleAddBundle = () => {
     bundleItems.forEach((p) => addToCart(p, 1));
-    applyPromoCode('GROUP7');
+    applyPromoSafe('GROUP7');
     onBundleAdded?.(`🎉 Added ${bundleItems.length}-item Smart Bundle + 15% VIP Voucher!`);
     onDismiss();
   };

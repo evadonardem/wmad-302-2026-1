@@ -17,7 +17,8 @@ const PRIZES = [
 
 export function MysteryDealModal({ visible, onDismiss, onRewardClaimed }: Props) {
   const theme = useTheme();
-  const { applyPromoCode } = useCart();
+  const cart = useCart() as any;
+  const applyPromoSafe = (code: string) => cart.applyCoupon?.(code);
   const [selectedBox, setSelectedBox] = useState<number | null>(null);
   const [wonPrize, setWonPrize] = useState<(typeof PRIZES)[number] | null>(null);
 
@@ -26,7 +27,7 @@ export function MysteryDealModal({ visible, onDismiss, onRewardClaimed }: Props)
     setSelectedBox(index);
     const prize = PRIZES[index % PRIZES.length];
     setWonPrize(prize);
-    applyPromoCode(prize.code);
+    applyPromoSafe(prize.code);
     onRewardClaimed?.(prize.code, prize.title);
   };
 

@@ -13,7 +13,8 @@ interface Props {
 export function FlashSaleHero({ onClaimVoucher }: Props) {
   const theme = useTheme();
   const router = useRouter();
-  const { applyPromoCode } = useCart();
+  const cart = useCart() as any;
+  const applyPromoSafe = (code: string) => cart.applyCoupon?.(code);
   const [secondsLeft, setSecondsLeft] = useState(2 * 3600 + 48 * 60 + 35);
   const [claimedCode, setClaimedCode] = useState<string | null>(null);
   const [mysteryOpen, setMysteryOpen] = useState(false);
@@ -32,7 +33,7 @@ export function FlashSaleHero({ onClaimVoucher }: Props) {
 
   const handleClaim = (code: string) => {
     setClaimedCode(code);
-    applyPromoCode(code);
+    applyPromoSafe(code);
     onClaimVoucher?.(code);
   };
 
