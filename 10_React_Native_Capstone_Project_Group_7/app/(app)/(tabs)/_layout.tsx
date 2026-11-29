@@ -138,7 +138,7 @@ function FloatingCommandNavbar() {
           >
             <Icon source="cart" size={15} color="#FFFFFF" />
             <Text variant="labelSmall" style={{ color: '#FFFFFF', fontWeight: '900' }}>
-              {cartTotalQuantity} • ${cartTotal.toFixed(0)}
+              {Number((totals as any)?.totalQuantity ?? 0)} • ${cartTotal.toFixed(0)}
             </Text>
           </Pressable>
 
@@ -236,7 +236,7 @@ export default function AppTabsLayout() {
           name="cart"
           options={{
             title: 'Cart',
-            tabBarBadge: cartTotalQuantity > 0 ? cartTotalQuantity : undefined,
+            tabBarBadge: Number((totals as any)?.totalQuantity ?? 0) > 0 ? Number((totals as any)?.totalQuantity ?? 0) : undefined,
             tabBarIcon: ({ color, size }) => <Icon source="cart-outline" color={color} size={size} />,
           }}
         />
