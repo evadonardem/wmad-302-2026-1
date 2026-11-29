@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
+import { AppProviders } from './providers';
 import { useAuth } from '@/context/AuthContext';
 
-export default function RootLayout() {
+function NavigationGuard() {
   const { isAuthenticated, isLoading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
@@ -25,5 +26,13 @@ export default function RootLayout() {
       <Stack.Screen name="(app)" />
       <Stack.Screen name="+not-found" />
     </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AppProviders>
+      <NavigationGuard />
+    </AppProviders>
   );
 }
