@@ -1,133 +1,188 @@
-/**
- * Tabs Layout - Marketplace App Navigation
- * Tabs: Shop (Home), Search, Categories, Cart (with badge), Profile
- */
-import { Tabs } from 'expo-router';
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Badge, useTheme } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Platform, View, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { Tabs, useRouter, usePathname } from 'expo-router';
+import { Text, Badge, useTheme, Icon, Button } from 'react-native-paper';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
 
-export default function TabsLayout() {
-  const { totals } = useCart();
+const NAV_ITEMS = [
+  { name: 'home', label: 'Shop', icon: 'storefront-outline', path: '/(app)/(tabs)/home' },
+  { name: 'categories', label: 'Categories', icon: 'view-grid-outline', path: '/(app)/(tabs)/categories' },
+  { name: 'search', label: 'Search', icon: 'magnify', path: '/(app)/(tabs)/search' },
+  { name: 'cart', label: 'Cart', icon: 'cart-outline', path: '/(app)/(tabs)/cart' },
+  { name: 'profile', label: 'Profile', icon: 'account-outline', path: '/(app)/(tabs)/profile' },
+] as const;
+
+function DesktopTopNavbar() {
   const theme = useTheme();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { totals } = useCart();
+  const { user } = useAuth();
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: theme.colors.primary,
-        tabBarInactiveTintColor: theme.colors.onSurfaceVariant,
-        tabBarStyle: {
+    <View
+      style={[
+        styles.navbar,
+        {
           backgroundColor: theme.colors.surface,
-          borderTopWidth: 0,
-          elevation: 8,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.1,
-          shadowRadius: 8,
-          paddingTop: 6,
-          paddingBottom: 6,
-          height: 62,
+          borderBottomColor: theme.colors.outlineVariant,
         },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-        },
-      }}
+      ]}
     >
-      <Tabs.Screen
-        name="home"
-        options={{
-          title: 'Shop',
-          tabBarIcon: ({ focused, color }) => (
-            <MaterialCommunityIcons
-              name={focused ? 'storefront' : 'storefront-outline'}
-              size={24}
-              color={color}
-            />
-          ),
+      <View style={styles.navInner}>
+        <Pressable style={styles.brand} onPress={() => router.push('/(app)/(tabs)/home')}>
+          <Icon source="shopping" size={26} color={theme.colors.primary} />
+          <Text variant="titleLarge" style={{ fontWeight: '800', color: theme.colors.primary }}>
+            MarketPlace
+          </Text>
+        </Pressable>
+
+        <View style={styles.navLinks}>
+          {NAV_ITEMS.map((item) => {
+            const active = pathname.includes(`/${item.name}`);
+            return (
+              <Pressable
+                key={item.name}
+                onPress={() => router.push(item.path as any)}
+                style={[
+                  styles.navLink,
+                  active && { backgroundColor: theme.colors.secondaryContainer },
+                ]}
+              >
+                <Icon
+                  source={item.icon}
+                  size={20}
+                  color={active ? theme.colors.primary : theme.colors.onSurfaceVariant}
+                />
+                <Text
+                  variant="labelLarge"
+                  style={{
+                    fontWeight: active ? '700' : '500',
+                    color: active ? theme.colors.primary : theme.colors.onSurface,
+                  }}
+                >
+                  {item.label}
+                </Text>
+                {item.name === 'cart' && totals.totalQuantity > 0 && (
+                  <Badge size={18} style={{ backgroundColor: theme.colors.primary }}>
+                    {totals.totalQuantity}
+                  </Badge>
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <Button
+          mode="text"
+          icon="account-circle"
+          onPress={() => router.push('/(app)/(tabs)/profile')}
+        >
+          {user?.firstName || 'Account'}
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+export default function AppTabsLayout() {
+  const theme = useTheme();
+  const { totals } = useCart();
+  const { width } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && width >= 768;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      {isDesktopWeb && <DesktopTopNavbar />}
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: theme.colors.primary,
+          tabBarInactiveTintColor: theme.colors.onSurfaceVariant,
+          tabBarStyle: isDesktopWeb
+            ? { display: 'none' }
+            : {
+                backgroundColor: theme.colors.surface,
+                borderTopColor: theme.colors.outlineVariant,
+                height: 62,
+                paddingBottom: 6,
+                paddingTop: 6,
+              },
         }}
-      />
-      <Tabs.Screen
-        name="search"
-        options={{
-          title: 'Search',
-          tabBarIcon: ({ focused, color }) => (
-            <MaterialCommunityIcons
-              name={focused ? 'magnify' : 'magnify'}
-              size={24}
-              color={color}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="categories"
-        options={{
-          title: 'Categories',
-          tabBarIcon: ({ focused, color }) => (
-            <MaterialCommunityIcons
-              name={focused ? 'view-grid' : 'view-grid-outline'}
-              size={24}
-              color={color}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="cart"
-        options={{
-          title: 'Cart',
-          tabBarIcon: ({ focused, color }) => (
-            <View style={styles.iconWrapper}>
-              <MaterialCommunityIcons
-                name={focused ? 'cart' : 'cart-outline'}
-                size={24}
-                color={color}
-              />
-              {totals.totalQuantity > 0 && (
-                <Badge size={16} style={styles.badge}>
-                  {totals.totalQuantity > 99 ? '99+' : totals.totalQuantity}
-                </Badge>
-              )}
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ focused, color }) => (
-            <MaterialCommunityIcons
-              name={focused ? 'account' : 'account-outline'}
-              size={24}
-              color={color}
-            />
-          ),
-        }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="home"
+          options={{
+            title: 'Shop',
+            tabBarIcon: ({ color, size }) => <Icon source="storefront-outline" color={color} size={size} />,
+          }}
+        />
+        <Tabs.Screen
+          name="categories"
+          options={{
+            title: 'Categories',
+            tabBarIcon: ({ color, size }) => <Icon source="view-grid-outline" color={color} size={size} />,
+          }}
+        />
+        <Tabs.Screen
+          name="search"
+          options={{
+            title: 'Search',
+            tabBarIcon: ({ color, size }) => <Icon source="magnify" color={color} size={size} />,
+          }}
+        />
+        <Tabs.Screen
+          name="cart"
+          options={{
+            title: 'Cart',
+            tabBarBadge: totals.totalQuantity > 0 ? totals.totalQuantity : undefined,
+            tabBarIcon: ({ color, size }) => <Icon source="cart-outline" color={color} size={size} />,
+          }}
+        />
+        <Tabs.Screen
+          name="profile"
+          options={{
+            title: 'Profile',
+            tabBarIcon: ({ color, size }) => <Icon source="account-outline" color={color} size={size} />,
+          }}
+        />
+      </Tabs>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  iconWrapper: {
-    position: 'relative',
-    width: 28,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
+  navbar: {
+    borderBottomWidth: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 24,
   },
-  badge: {
-    position: 'absolute',
-    top: -4,
-    right: -8,
-    backgroundColor: '#D93025',
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '700',
+  navInner: {
+    maxWidth: 1320,
+    width: '100%',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
+  brand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  navLinks: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  navLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
   },
 });

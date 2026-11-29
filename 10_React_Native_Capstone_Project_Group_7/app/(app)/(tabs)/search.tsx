@@ -12,6 +12,7 @@ import {
   Image,
   ActivityIndicator,
 } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import {
   Card,
@@ -32,6 +33,10 @@ type PriceRangeOption = 'all' | 'under-50' | '50-200' | 'over-200';
 export default function SearchScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const containerWidth = Math.min(width, 1320);
+  const numCols = width >= 1100 ? 5 : width >= 768 ? 3 : 2;
+  const CARD_WIDTH = (containerWidth - 32 - (numCols - 1) * 12) / numCols;
   const params = useLocalSearchParams<{ category?: string }>();
   const { addToCart } = useCart();
 

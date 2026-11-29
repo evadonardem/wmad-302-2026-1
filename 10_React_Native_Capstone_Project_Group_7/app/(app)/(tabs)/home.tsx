@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card, Chip, Button, Badge, Snackbar, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -27,6 +28,10 @@ const PAGE_SIZE = 12;
 export default function HomeScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const containerWidth = Math.min(width, 1320);
+  const numCols = width >= 1100 ? 5 : width >= 768 ? 3 : 2;
+  const CARD_WIDTH = (containerWidth - 32 - (numCols - 1) * 12) / numCols;
   const { user } = useAuth();
   const { addToCart, totals } = useCart();
   const { isWishlisted, toggleWishlist } = useMarketplace();
