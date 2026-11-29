@@ -24,9 +24,9 @@ export const theme = {
   ...MD3LightTheme,
   colors: {
     ...MD3LightTheme.colors,
-    primary: '#1A73E8',
+    primary: '#EE4D2D',
     primaryContainer: '#E8F0FE',
-    secondary: '#FF6D00',
+    secondary: '#FF8F00',
     secondaryContainer: '#FFF3E0',
     tertiary: '#2E7D32',
     tertiaryContainer: '#E8F5E9',
@@ -55,9 +55,9 @@ export const darkTheme = {
   ...MD3DarkTheme,
   colors: {
     ...MD3DarkTheme.colors,
-    primary: '#8AB4F8',
+    primary: '#EE4D2D',
     primaryContainer: '#174EA6',
-    secondary: '#FFAB40',
+    secondary: '#FF8F00',
     secondaryContainer: '#4E342E',
     tertiary: '#81C995',
     tertiaryContainer: '#1B5E20',
