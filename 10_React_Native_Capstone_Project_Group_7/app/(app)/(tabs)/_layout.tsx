@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, View, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { Tabs, useRouter, usePathname } from 'expo-router';
 import { Text, useTheme, Icon, IconButton } from 'react-native-paper';
 import { useCart } from '@/context/CartContext';
@@ -11,7 +11,7 @@ const NAV_ITEMS = [
   { name: 'home', label: 'Shop', icon: 'storefront-outline', path: '/(app)/(tabs)/home' },
   { name: 'categories', label: 'Explore', icon: 'compass-outline', path: '/(app)/(tabs)/categories' },
   { name: 'search', label: 'Search', icon: 'magnify', path: '/(app)/(tabs)/search' },
-  { name: 'profile', label: 'Orders & Profile', icon: 'account-outline', path: '/(app)/(tabs)/profile' },
+  { name: 'profile', label: 'Profile', icon: 'account-outline', path: '/(app)/(tabs)/profile' },
 ] as const;
 
 const BUDGET_CAPS = [null, 100, 250, 500] as const;
@@ -20,6 +20,8 @@ function FloatingCommandNavbar() {
   const theme = useTheme();
   const router = useRouter();
   const pathname = usePathname();
+  const { width } = useWindowDimensions();
+  const isWide = width >= 860;
   const { totals } = useCart();
   const { user } = useAuth();
   const { wishlist = [], isDarkMode, toggleDarkMode } = useMarketplace();
@@ -36,7 +38,7 @@ function FloatingCommandNavbar() {
         style={[
           styles.floatingPillBar,
           {
-            backgroundColor: isDarkMode ? 'rgba(26, 29, 36, 0.94)' : 'rgba(255, 255, 255, 0.95)',
+            backgroundColor: isDarkMode ? 'rgba(26, 29, 36, 0.96)' : 'rgba(255, 255, 255, 0.97)',
             borderColor: theme.colors.outlineVariant,
           },
         ]}
@@ -44,44 +46,46 @@ function FloatingCommandNavbar() {
         {/* Brand Emblem */}
         <Pressable style={styles.brand} onPress={() => router.push('/(app)/(tabs)/home')}>
           <View style={styles.brandBadge}>
-            <Icon source="shopping" size={18} color="#FFFFFF" />
+            <Icon source="shopping" size={16} color="#FFFFFF" />
           </View>
-          <Text variant="titleMedium" style={{ fontWeight: '900', letterSpacing: -0.3 }}>
+          <Text variant="titleSmall" style={{ fontWeight: '900', letterSpacing: -0.3 }}>
             Market<Text style={{ color: '#EE4D2D' }}>Pulse</Text>
           </Text>
         </Pressable>
 
-        {/* Center Navigation Pills */}
-        <View style={styles.navLinks}>
-          {NAV_ITEMS.map((item) => {
-            const active = pathname.includes(`/${item.name}`);
-            return (
-              <Pressable
-                key={item.name}
-                onPress={() => router.push(item.path as any)}
-                style={[
-                  styles.navLink,
-                  active && { backgroundColor: '#EE4D2D' },
-                ]}
-              >
-                <Icon
-                  source={item.icon}
-                  size={18}
-                  color={active ? '#FFFFFF' : theme.colors.onSurfaceVariant}
-                />
-                <Text
-                  variant="labelLarge"
-                  style={{
-                    fontWeight: active ? '800' : '600',
-                    color: active ? '#FFFFFF' : theme.colors.onSurface,
-                  }}
+        {/* Center Navigation Pills (Desktop) */}
+        {isWide && (
+          <View style={styles.navLinks}>
+            {NAV_ITEMS.map((item) => {
+              const active = pathname.includes(`/${item.name}`);
+              return (
+                <Pressable
+                  key={item.name}
+                  onPress={() => router.push(item.path as any)}
+                  style={[
+                    styles.navLink,
+                    active && { backgroundColor: '#EE4D2D' },
+                  ]}
                 >
-                  {item.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+                  <Icon
+                    source={item.icon}
+                    size={17}
+                    color={active ? '#FFFFFF' : theme.colors.onSurfaceVariant}
+                  />
+                  <Text
+                    variant="labelMedium"
+                    style={{
+                      fontWeight: active ? '800' : '600',
+                      color: active ? '#FFFFFF' : theme.colors.onSurface,
+                    }}
+                  >
+                    {item.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
 
         {/* Right Command Cluster: Smart Budget Guard + Wishlist + Live Cart Total + Theme */}
         <View style={styles.rightCluster}>
@@ -99,18 +103,19 @@ function FloatingCommandNavbar() {
             ]}
           >
             <Icon
-              source="shield-account-outline"
-              size={16}
+              source="shield-check-outline"
+              size={15}
               color={overBudget ? '#DC2626' : activeBudget ? '#059669' : theme.colors.onSurfaceVariant}
             />
             <Text
               variant="labelSmall"
               style={{
                 fontWeight: '800',
+                fontSize: 11,
                 color: overBudget ? '#DC2626' : activeBudget ? '#059669' : theme.colors.onSurface,
               }}
             >
-              {activeBudget ? `Cap: $${activeBudget}` : 'Budget Guard'}
+              {activeBudget ? `$${activeBudget}` : 'Budget'}
             </Text>
           </Pressable>
 
@@ -118,8 +123,8 @@ function FloatingCommandNavbar() {
             onPress={() => setWishlistOpen(true)}
             style={[styles.commandChip, { backgroundColor: theme.colors.surfaceVariant }]}
           >
-            <Icon source="heart" size={16} color="#EE4D2D" />
-            <Text variant="labelSmall" style={{ fontWeight: '800' }}>
+            <Icon source="heart" size={14} color="#EE4D2D" />
+            <Text variant="labelSmall" style={{ fontWeight: '800', fontSize: 11 }}>
               {wishlist.length}
             </Text>
           </Pressable>
@@ -129,27 +134,29 @@ function FloatingCommandNavbar() {
             onPress={() => router.push('/(app)/(tabs)/cart')}
             style={styles.cartLivePill}
           >
-            <Icon source="cart" size={17} color="#FFFFFF" />
-            <Text variant="labelMedium" style={{ color: '#FFFFFF', fontWeight: '900' }}>
-              {totals.totalQuantity} • ${totals.total.toFixed(2)}
+            <Icon source="cart" size={15} color="#FFFFFF" />
+            <Text variant="labelSmall" style={{ color: '#FFFFFF', fontWeight: '900' }}>
+              {totals.totalQuantity} • ${totals.total.toFixed(0)}
             </Text>
           </Pressable>
 
           <IconButton
             icon={isDarkMode ? 'weather-sunny' : 'weather-night'}
-            size={18}
-            style={{ margin: 0 }}
+            size={17}
+            style={{ margin: 0, width: 28, height: 28 }}
             onPress={toggleDarkMode}
           />
 
-          <Pressable
-            onPress={() => router.push('/(app)/(tabs)/profile')}
-            style={[styles.avatarPill, { backgroundColor: theme.colors.primaryContainer }]}
-          >
-            <Text variant="labelMedium" style={{ fontWeight: '900', color: theme.colors.primary }}>
-              {(user?.firstName?.[0] || 'U').toUpperCase()}
-            </Text>
-          </Pressable>
+          {isWide && (
+            <Pressable
+              onPress={() => router.push('/(app)/(tabs)/profile')}
+              style={[styles.avatarPill, { backgroundColor: theme.colors.primaryContainer }]}
+            >
+              <Text variant="labelMedium" style={{ fontWeight: '900', color: theme.colors.primary }}>
+                {(user?.firstName?.[0] || 'U').toUpperCase()}
+              </Text>
+            </Pressable>
+          )}
         </View>
       </View>
 
@@ -177,17 +184,17 @@ export default function AppTabsLayout() {
   const theme = useTheme();
   const { totals } = useCart();
   const { width } = useWindowDimensions();
-  const isDesktopWeb = Platform.OS === 'web' && width >= 860;
+  const isWide = width >= 860;
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      {isDesktopWeb && <FloatingCommandNavbar />}
+      <FloatingCommandNavbar />
       <Tabs
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: '#EE4D2D',
           tabBarInactiveTintColor: theme.colors.onSurfaceVariant,
-          tabBarStyle: isDesktopWeb
+          tabBarStyle: isWide
             ? { display: 'none' }
             : {
                 backgroundColor: theme.colors.surface,
@@ -195,10 +202,9 @@ export default function AppTabsLayout() {
                 marginHorizontal: 12,
                 marginBottom: 10,
                 borderRadius: 24,
-                height: 62,
+                height: 60,
                 paddingBottom: 6,
                 paddingTop: 6,
-                position: 'absolute',
                 elevation: 6,
               },
         }}
@@ -246,7 +252,7 @@ export default function AppTabsLayout() {
 
 const styles = StyleSheet.create({
   floatingOuter: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingTop: 10,
     paddingBottom: 4,
     zIndex: 50,
@@ -257,22 +263,22 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 999,
     borderWidth: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 8,
   },
   brand: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   brandBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: '#EE4D2D',
     alignItems: 'center',
     justifyContent: 'center',
@@ -286,36 +292,36 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingHorizontal: 13,
+    paddingVertical: 6,
     borderRadius: 999,
   },
   rightCluster: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   commandChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
     borderRadius: 999,
   },
   cartLivePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
     backgroundColor: '#17153B',
-    paddingHorizontal: 13,
-    paddingVertical: 7,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderRadius: 999,
   },
   avatarPill: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
