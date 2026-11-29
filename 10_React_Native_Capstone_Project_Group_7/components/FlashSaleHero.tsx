@@ -4,6 +4,7 @@ import { Surface, Text, Button, useTheme, Icon } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import { useCart } from '@/context/CartContext';
 import { MysteryDealModal } from './MysteryDealModal';
+import { SmartBundleModal } from './SmartBundleModal';
 
 interface Props {
   onClaimVoucher?: (code: string) => void;
@@ -16,6 +17,7 @@ export function FlashSaleHero({ onClaimVoucher }: Props) {
   const [secondsLeft, setSecondsLeft] = useState(2 * 3600 + 48 * 60 + 35);
   const [claimedCode, setClaimedCode] = useState<string | null>(null);
   const [mysteryOpen, setMysteryOpen] = useState(false);
+  const [bundleOpen, setBundleOpen] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -53,6 +55,10 @@ export function FlashSaleHero({ onClaimVoucher }: Props) {
                 ⏱ {hrs}:{mins}:{secs}
               </Text>
             </View>
+            <Pressable style={styles.mysteryPill} onPress={() => setBundleOpen(true)}>
+              <Icon source="auto-fix" size={14} color="#FFFFFF" />
+              <Text style={[styles.mysteryPillText, { color: '#FFFFFF' }]}>AI Bundle Builder →</Text>
+            </Pressable>
             <Pressable style={styles.mysteryPill} onPress={() => setMysteryOpen(true)}>
               <Icon source="gift" size={14} color="#FFD54F" />
               <Text style={styles.mysteryPillText}>Open Mystery Box →</Text>
@@ -153,6 +159,11 @@ export function FlashSaleHero({ onClaimVoucher }: Props) {
         </Surface>
       </View>
 
+      <SmartBundleModal
+        visible={bundleOpen}
+        onDismiss={() => setBundleOpen(false)}
+        onBundleAdded={(msg) => onClaimVoucher?.(msg)}
+      />
       <MysteryDealModal
         visible={mysteryOpen}
         onDismiss={() => setMysteryOpen(false)}

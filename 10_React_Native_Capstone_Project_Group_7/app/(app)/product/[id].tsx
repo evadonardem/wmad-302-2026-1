@@ -43,6 +43,8 @@ export default function ProductDetailScreen() {
 
   const [product, setProduct] = useState<Product | null>(null);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
+  const [priceAlertActive, setPriceAlertActive] = useState(false);
+  const [simulatedDropBanner, setSimulatedDropBanner] = useState(false);
   const [selectedImageIdx, setSelectedImageIdx] = useState<number>(0);
   const [quantity, setQuantity] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(true);
