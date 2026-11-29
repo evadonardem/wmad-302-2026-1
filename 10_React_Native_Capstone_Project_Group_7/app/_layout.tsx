@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
-import { AppProviders } from './providers';
+import AppProviders from './providers';
 import { useAuth } from '@/context/AuthContext';
 
 function NavigationGuard() {
