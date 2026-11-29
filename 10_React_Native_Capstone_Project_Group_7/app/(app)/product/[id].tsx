@@ -66,6 +66,7 @@ export default function ProductDetailScreen() {
       .getProductById(productId)
       .then((data) => {
         setProduct(data);
+      trackProductView(data);
         setSelectedImageIdx(0);
         setError(null);
       })

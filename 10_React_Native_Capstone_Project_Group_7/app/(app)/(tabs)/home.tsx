@@ -18,6 +18,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
+import { ProductQuickViewModal } from '@/components/ProductQuickViewModal';
 import { productApi } from '@/services/productApi';
 import { Product } from '@/types/product';
 
