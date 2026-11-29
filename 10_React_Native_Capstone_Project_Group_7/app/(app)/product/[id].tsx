@@ -42,6 +42,7 @@ export default function ProductDetailScreen() {
   const { isWishlisted, toggleWishlist } = useMarketplace();
 
   const [product, setProduct] = useState<Product | null>(null);
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [selectedImageIdx, setSelectedImageIdx] = useState<number>(0);
   const [quantity, setQuantity] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(true);
@@ -67,6 +68,10 @@ export default function ProductDetailScreen() {
       .then((data) => {
         setProduct(data);
       trackProductView(data);
+      productApi.getProductsByCategory(data.category, 6, 0).then((res) => {
+        const list = Array.isArray(res?.products) ? res.products : [];
+        setRelatedProducts(list.filter((p: Product) => p.id !== data.id).slice(0, 4));
+      }).catch(() => {});
         setSelectedImageIdx(0);
         setError(null);
       })

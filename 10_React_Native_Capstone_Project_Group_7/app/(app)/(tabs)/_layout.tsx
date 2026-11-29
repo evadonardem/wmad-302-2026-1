@@ -4,6 +4,8 @@ import { Tabs, useRouter, usePathname } from 'expo-router';
 import { Text, Badge, useTheme, Icon, Button } from 'react-native-paper';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useMarketplace } from '@/context/MarketplaceContext';
+import { WishlistModal } from '@/components/WishlistModal';
 
 const NAV_ITEMS = [
   { name: 'home', label: 'Shop', icon: 'storefront-outline', path: '/(app)/(tabs)/home' },
@@ -19,6 +21,8 @@ function DesktopTopNavbar() {
   const pathname = usePathname();
   const { totals } = useCart();
   const { user } = useAuth();
+  const { wishlist = [] } = useMarketplace();
+  const [wishlistOpen, setWishlistOpen] = React.useState(false);
 
   return (
     <View
@@ -74,13 +78,24 @@ function DesktopTopNavbar() {
           })}
         </View>
 
-        <Button
-          mode="text"
-          icon="account-circle"
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Button
+            mode="outlined"
+            compact
+            icon="heart"
+            onPress={() => setWishlistOpen(true)}
+          >
+            Wishlist ({wishlist.length})
+          </Button>
+          <Button
+            mode="text"
+            icon="account-circle"
           onPress={() => router.push('/(app)/(tabs)/profile')}
         >
           {user?.firstName || 'Account'}
-        </Button>
+          </Button>
+        </View>
+        <WishlistModal visible={wishlistOpen} onDismiss={() => setWishlistOpen(false)} />
       </View>
     </View>
   );
