@@ -1,6 +1,6 @@
+import { Providers as Providers } from './providers';
 import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
-import AppProviders from './providers';
 import { useAuth } from '@/context/AuthContext';
 
 function NavigationGuard() {
@@ -31,8 +31,8 @@ function NavigationGuard() {
 
 export default function RootLayout() {
   return (
-    <AppProviders>
+    <Providers>
       <NavigationGuard />
-    </AppProviders>
+    </Providers>
   );
 }
