@@ -47,7 +47,7 @@ export default function SearchScreen() {
   const {
     toggleWishlist,
     isWishlisted,
-    recentSearches,
+    recentSearches = [],
     addRecentSearch,
     clearRecentSearches,
   } = useMarketplace();
@@ -92,7 +92,7 @@ export default function SearchScreen() {
     productApi
       .getCategories()
       .then((cats) => {
-        const normalized = cats.map((c: any) => (typeof c === 'string' ? c : c.slug || c.name));
+        const normalized = Array.isArray(cats) ? cats.map((c: any) => (typeof c === 'string' ? c : c.slug || c.name)) : [];
         setCategories(normalized);
       })
       .catch(() => {});
@@ -104,14 +104,14 @@ export default function SearchScreen() {
       let list: Product[] = [];
       if (debouncedQuery) {
         const res = await productApi.searchProducts(debouncedQuery, 50, 0);
-        list = res.products;
-        addRecentSearch(debouncedQuery);
+        list = Array.isArray(res?.products) ? res.products : Array.isArray(res) ? res : [];
+        addRecentSearch?.(debouncedQuery);
       } else if (selectedCategory && selectedCategory !== 'all') {
         const res = await productApi.getProductsByCategory(selectedCategory, 50, 0);
-        list = res.products;
+        list = Array.isArray(res?.products) ? res.products : Array.isArray(res) ? res : [];
       } else {
         const res = await productApi.getProducts(40, 0);
-        list = res.products;
+        list = Array.isArray(res?.products) ? res.products : Array.isArray(res) ? res : [];
       }
       setProducts(list);
     } catch {
@@ -386,7 +386,7 @@ export default function SearchScreen() {
                     {rs}
                   </Chip>
                 ))}
-                <Button compact mode="text" onPress={clearRecentSearches}>
+                <Button compact mode="text" onPress={() => clearRecentSearches?.()}>
                   Clear
                 </Button>
               </>
