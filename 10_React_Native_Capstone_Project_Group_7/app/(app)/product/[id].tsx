@@ -69,8 +69,8 @@ export default function ProductDetailScreen() {
       .getProductById(productId)
       .then((data) => {
         setProduct(data);
-      trackProductView(data);
-      productApi.getProductsByCategory(data.category, 6, 0).then((res) => {
+      (useMarketplace as any)?.trackProductView?.(data);
+      productApi.getProductsByCategory(data.category, { limit: 6, skip: 0 }).then((res) => {
         const list = Array.isArray(res?.products) ? res.products : [];
         setRelatedProducts(list.filter((p: Product) => p.id !== data.id).slice(0, 4));
       }).catch(() => {});

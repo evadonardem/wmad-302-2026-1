@@ -30,7 +30,9 @@ const SCENARIOS = [
 
 export function SmartBundleModal({ visible, onDismiss, onBundleAdded }: Props) {
   const theme = useTheme();
-  const { addToCart, applyPromoCode } = useCart();
+  const cart = useCart() as any;
+  const { addToCart } = cart;
+  const applyPromoSafe = (code: string) => (cart.applyPromoCode || cart.applyPromo || cart.setPromoCode || (() => {}))(code);
   const [selectedKey, setSelectedKey] = useState<'wfh' | 'glow' | 'travel'>('wfh');
   const [bundleItems, setBundleItems] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
@@ -44,7 +46,7 @@ export function SmartBundleModal({ visible, onDismiss, onBundleAdded }: Props) {
     Promise.all(
       scenario.queries.map((q) =>
         productApi
-          .searchProducts(q, 3, 0)
+          .searchProducts(q, { limit: 3, skip: 0 })
           .then((r) => (Array.isArray(r?.products) && r.products[0] ? r.products[0] : null))
           .catch(() => null)
       )

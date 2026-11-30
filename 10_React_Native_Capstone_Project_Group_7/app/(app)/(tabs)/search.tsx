@@ -103,14 +103,14 @@ export default function SearchScreen() {
     try {
       let list: Product[] = [];
       if (debouncedQuery) {
-        const res = await productApi.searchProducts(debouncedQuery, 50, 0);
+        const res = await productApi.searchProducts(debouncedQuery, { limit: 50, skip: 0 });
         list = Array.isArray(res?.products) ? res.products : Array.isArray(res) ? res : [];
         addRecentSearch?.(debouncedQuery);
       } else if (selectedCategory && selectedCategory !== 'all') {
-        const res = await productApi.getProductsByCategory(selectedCategory, 50, 0);
+        const res = await productApi.getProductsByCategory(selectedCategory, { limit: 50, skip: 0 });
         list = Array.isArray(res?.products) ? res.products : Array.isArray(res) ? res : [];
       } else {
-        const res = await productApi.getProducts(40, 0);
+        const res = await productApi.getProducts({ limit: 40, skip: 0 });
         list = Array.isArray(res?.products) ? res.products : Array.isArray(res) ? res : [];
       }
       setProducts(list);
@@ -376,7 +376,7 @@ export default function SearchScreen() {
                 >
                   Recent:
                 </Text>
-                {recentSearches.slice(0, 4).map((rs) => (
+                {recentSearches.slice(0, 4).map((rs: string) => (
                   <Chip
                     key={rs}
                     compact

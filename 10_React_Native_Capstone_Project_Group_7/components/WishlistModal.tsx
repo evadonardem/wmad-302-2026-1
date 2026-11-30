@@ -26,7 +26,9 @@ interface Props {
 export function WishlistModal({ visible, onDismiss, onNotify }: Props) {
   const theme = useTheme();
   const router = useRouter();
-  const { wishlist = [], toggleWishlist } = useMarketplace();
+  const mkt = useMarketplace() as any;
+  const wishlist: number[] = Array.isArray(mkt.wishlist) ? mkt.wishlist : Array.isArray(mkt.wishlistIds) ? mkt.wishlistIds : [];
+  const toggleWishlist = mkt.toggleWishlist;
   const { addToCart } = useCart();
 
   const [items, setItems] = useState<Product[]>([]);
@@ -41,7 +43,7 @@ export function WishlistModal({ visible, onDismiss, onNotify }: Props) {
     let active = true;
     setLoading(true);
     Promise.all(
-      wishlist.map((id) => productApi.getProductById(id).catch(() => null))
+      wishlist.map((id: number) => productApi.getProductById(id).catch(() => null))
     )
       .then((res) => {
         if (active) setItems(res.filter((p): p is Product => p !== null));

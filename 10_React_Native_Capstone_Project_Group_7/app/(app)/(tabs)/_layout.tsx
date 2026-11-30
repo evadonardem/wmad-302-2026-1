@@ -24,12 +24,13 @@ function FloatingCommandNavbar() {
   const isWide = width >= 860;
   const { totals } = useCart();
   const { user } = useAuth();
-  const { wishlist = [], isDarkMode, toggleDarkMode } = useMarketplace();
+  const mkt = useMarketplace() as any;
+  const wishlist: number[] = Array.isArray(mkt.wishlist) ? mkt.wishlist : Array.isArray(mkt.wishlistIds) ? mkt.wishlistIds : [];
+  const { isDarkMode, toggleDarkMode } = mkt;
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [budgetIdx, setBudgetIdx] = useState(0);
 
   const cartTotal = Number((totals as any)?.total ?? (totals as any)?.finalTotal ?? (totals as any)?.grandTotal ?? (totals as any)?.subtotal ?? 0);
-  const cartQty = Number((totals as any)?.totalQuantity ?? (totals as any)?.itemCount ?? 0);
   const activeBudget = BUDGET_CAPS[budgetIdx];
   const budgetRatio = activeBudget ? Math.min(1.2, cartTotal / activeBudget) : 0;
   const overBudget = activeBudget !== null && cartTotal > activeBudget;
@@ -263,7 +264,6 @@ const styles = StyleSheet.create({
     maxWidth: 1300,
     width: '100%',
     alignSelf: 'center',
-    borderRadius: 999,
     borderWidth: 1,
     paddingVertical: 7,
     paddingHorizontal: 12,

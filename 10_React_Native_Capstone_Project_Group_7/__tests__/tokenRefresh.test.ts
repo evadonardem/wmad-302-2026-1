@@ -17,6 +17,8 @@ describe('AuthApiService Token & Session Lifecycle', () => {
       lastName: 'Johnson',
       token: 'old-access',
       refreshToken: 'valid-refresh',
+      gender: 'female',
+      image: 'https://dummyjson.com/icon/emilys/128',
     });
 
     const postSpy = jest.spyOn(authApi['client'], 'post').mockResolvedValueOnce({
