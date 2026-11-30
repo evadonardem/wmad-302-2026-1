@@ -32,7 +32,7 @@ const DEPT_META: Record<string, { icon: string; accent: string; tagline: string 
   laptops: { icon: 'laptop', accent: '#3B82F6', tagline: 'Creator workstations & ultrabooks' },
   'mens-shirts': { icon: 'tshirt-crew-outline', accent: '#0EA5E9', tagline: 'Tailored casuals & breathable essentials' },
   'mens-shoes': { icon: 'shoe-sneaker', accent: '#6366F1', tagline: 'Streetwear kicks & everyday runners' },
-  smartphones: { icon: 'cellphone', accent: '#EE4D2D', tagline: 'Flagship cameras & 5G powerhouses' },
+  smartphones: { icon: 'cellphone', accent: '#0F766E', tagline: 'Flagship cameras & 5G powerhouses' },
 };
 
 export default function CategoriesScreen() {
@@ -94,7 +94,7 @@ export default function CategoriesScreen() {
 
   const meta = DEPT_META[activeSlug] || {
     icon: 'shape-outline',
-    accent: '#EE4D2D',
+    accent: '#0F766E',
     tagline: 'Handpicked top-rated items in this collection',
   };
   const activeName =
@@ -131,7 +131,7 @@ export default function CategoriesScreen() {
                   selected={selected}
                   icon={cMeta?.icon || 'tag-outline'}
                   onPress={() => setActiveSlug(cat.slug)}
-                  style={selected ? { backgroundColor: '#17153B' } : undefined}
+                  style={selected ? { backgroundColor: '#0F172A' } : undefined}
                   textStyle={selected ? { color: '#FFFFFF', fontWeight: '800' } : undefined}
                 >
                   {cat.name}
@@ -146,7 +146,7 @@ export default function CategoriesScreen() {
           elevation={2}
           style={[
             styles.spotlightCard,
-            { backgroundColor: '#17153B', borderColor: meta.accent },
+            { backgroundColor: '#0F172A', borderColor: meta.accent },
           ]}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
@@ -167,7 +167,7 @@ export default function CategoriesScreen() {
           </View>
           <Button
             mode="contained"
-            buttonColor="#EE4D2D"
+            buttonColor="#0F766E"
             icon="arrow-right"
             contentStyle={{ flexDirection: 'row-reverse' }}
             onPress={() => router.push('/(app)/(tabs)/search')}
@@ -179,7 +179,7 @@ export default function CategoriesScreen() {
         {/* Live Interactive Product Showcase for Selected Department */}
         {loading ? (
           <View style={{ paddingVertical: 40, alignItems: 'center' }}>
-            <ActivityIndicator size="large" color="#EE4D2D" />
+            <ActivityIndicator size="large" color="#0F766E" />
           </View>
         ) : (
           <View
@@ -212,7 +212,7 @@ export default function CategoriesScreen() {
                       <Text variant="titleSmall" numberOfLines={1} style={{ fontWeight: '700', marginTop: 2 }}>
                         {item.title}
                       </Text>
-                      <Text variant="titleMedium" style={{ fontWeight: '900', color: '#EE4D2D', marginTop: 4 }}>
+                      <Text variant="titleMedium" style={{ fontWeight: '900', color: '#0F766E', marginTop: 4 }}>
                         ${salePrice.toFixed(2)}
                       </Text>
                     </View>

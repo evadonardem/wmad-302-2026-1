@@ -151,20 +151,20 @@ export default function HomeScreen() {
             }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <MaterialCommunityIcons name="magnify" size={20} color="#EE4D2D" />
+              <MaterialCommunityIcons name="magnify" size={20} color="#0F766E" />
               <Text style={{ color: theme.colors.onSurfaceVariant, marginLeft: 8, fontSize: 13 }}>
                 Search products, deals...
               </Text>
             </View>
             <View
               style={{
-                backgroundColor: '#FFE4DE',
+                backgroundColor: '#CCFBF1',
                 paddingHorizontal: 8,
                 paddingVertical: 3,
                 borderRadius: 8,
               }}
             >
-              <Text style={{ color: '#EE4D2D', fontWeight: '800', fontSize: 11 }}>Filter & Compare</Text>
+              <Text style={{ color: '#0F766E', fontWeight: '800', fontSize: 11 }}>Filter & Compare</Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -186,7 +186,7 @@ export default function HomeScreen() {
               <Text style={{ fontSize: 17, fontWeight: '800', color: theme.colors.onBackground }}>
                 ⚡ Hot Flash Deals
               </Text>
-              <Text style={{ fontSize: 12, color: '#EE4D2D', fontWeight: '800' }}>
+              <Text style={{ fontSize: 12, color: '#0F766E', fontWeight: '800' }}>
                 UP TO 50% OFF
               </Text>
             </View>
@@ -218,7 +218,7 @@ export default function HomeScreen() {
                           position: 'absolute',
                           top: 6,
                           left: 6,
-                          backgroundColor: '#EE4D2D',
+                          backgroundColor: '#0F766E',
                           color: '#FFFFFF',
                           fontWeight: '800',
                         }}
@@ -237,7 +237,7 @@ export default function HomeScreen() {
                     >
                       {deal.title}
                     </Text>
-                    <Text style={{ fontSize: 15, fontWeight: '900', color: '#EE4D2D' }}>
+                    <Text style={{ fontSize: 15, fontWeight: '900', color: '#0F766E' }}>
                       ${discountedPrice.toFixed(2)}
                     </Text>
                     <Text
@@ -304,7 +304,7 @@ export default function HomeScreen() {
           </View>
 
           {loading ? (
-            <ActivityIndicator size="large" color="#EE4D2D" style={{ marginTop: 32 }} />
+            <ActivityIndicator size="large" color="#0F766E" style={{ marginTop: 32 }} />
           ) : error ? (
             <Card style={{ padding: 20, alignItems: 'center' }}>
               <Text style={{ color: theme.colors.error, marginBottom: 12 }}>{error}</Text>
@@ -353,7 +353,7 @@ export default function HomeScreen() {
                                 position: 'absolute',
                                 top: 8,
                                 left: 8,
-                                backgroundColor: '#EE4D2D',
+                                backgroundColor: '#0F766E',
                                 color: '#FFFFFF',
                                 fontWeight: '800',
                               }}
@@ -373,7 +373,7 @@ export default function HomeScreen() {
                               <MaterialCommunityIcons
                                 name={wishlisted ? 'heart' : 'heart-outline'}
                                 size={17}
-                                color={wishlisted ? '#EE4D2D' : '#5F6368'}
+                                color={wishlisted ? '#0F766E' : '#5F6368'}
                               />
                             </TouchableOpacity>
                             <TouchableOpacity
@@ -384,7 +384,7 @@ export default function HomeScreen() {
                                 padding: 5,
                               }}
                             >
-                              <MaterialCommunityIcons name="eye-outline" size={17} color="#17153B" />
+                              <MaterialCommunityIcons name="eye-outline" size={17} color="#0F172A" />
                             </TouchableOpacity>
                           </View>
                         </View>
@@ -423,7 +423,7 @@ export default function HomeScreen() {
                               gap: 6,
                             }}
                           >
-                            <Text style={{ fontSize: 16, fontWeight: '900', color: '#EE4D2D' }}>
+                            <Text style={{ fontSize: 16, fontWeight: '900', color: '#0F766E' }}>
                               ${discounted.toFixed(2)}
                             </Text>
                             {product.discountPercentage > 0 && (
@@ -441,15 +441,15 @@ export default function HomeScreen() {
 
                           {/* Inventory Demand Meter */}
                           <View style={{ marginTop: 6 }}>
-                            <Text style={{ fontSize: 10, fontWeight: '800', color: '#EE4D2D', marginBottom: 2 }}>
+                            <Text style={{ fontSize: 10, fontWeight: '800', color: '#0F766E', marginBottom: 2 }}>
                               🔥 {claimedPct}% claimed
                             </Text>
-                            <View style={{ height: 4, borderRadius: 4, backgroundColor: '#FFE4DE', overflow: 'hidden' }}>
+                            <View style={{ height: 4, borderRadius: 4, backgroundColor: '#CCFBF1', overflow: 'hidden' }}>
                               <View
                                 style={{
                                   height: '100%',
                                   width: `${claimedPct}%`,
-                                  backgroundColor: '#EE4D2D',
+                                  backgroundColor: '#0F766E',
                                 }}
                               />
                             </View>
@@ -470,8 +470,8 @@ export default function HomeScreen() {
                           mode="outlined"
                           compact
                           icon="flash"
-                          style={{ borderColor: '#EE4D2D' }}
-                          textColor="#EE4D2D"
+                          style={{ borderColor: '#0F766E' }}
+                          textColor="#0F766E"
                           onPress={() => {
                             handleQuickAdd(product);
                             router.push('/(app)/(tabs)/cart' as any);
