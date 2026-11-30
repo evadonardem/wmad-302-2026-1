@@ -25,14 +25,14 @@ import { Product } from '@/types/product';
 const DEPT_META: Record<string, { icon: string; accent: string; tagline: string }> = {
   beauty: { icon: 'sparkles', accent: '#EC4899', tagline: 'Clean skincare & daily glow essentials' },
   fragrances: { icon: 'spray', accent: '#8B5CF6', tagline: 'Signature scents & luxury perfumes' },
-  furniture: { icon: 'sofa-outline', accent: '#7C6A82', tagline: 'Ergonomic WFH & modern living pieces' },
+  furniture: { icon: 'sofa-outline', accent: '#C97B5A', tagline: 'Ergonomic WFH & modern living pieces' },
   groceries: { icon: 'basket-outline', accent: '#10B981', tagline: 'Pantry staples & organic fresh picks' },
   'home-decoration': { icon: 'lamp-outline', accent: '#F59E0B', tagline: 'Ambient lighting & aesthetic accents' },
   'kitchen-accessories': { icon: 'silverware-fork-knife', accent: '#EF4444', tagline: 'Chef-grade cookware & smart tools' },
   laptops: { icon: 'laptop', accent: '#3B82F6', tagline: 'Creator workstations & ultrabooks' },
   'mens-shirts': { icon: 'tshirt-crew-outline', accent: '#0EA5E9', tagline: 'Tailored casuals & breathable essentials' },
   'mens-shoes': { icon: 'shoe-sneaker', accent: '#6366F1', tagline: 'Streetwear kicks & everyday runners' },
-  smartphones: { icon: 'cellphone', accent: '#3B6E8C', tagline: 'Flagship cameras & 5G powerhouses' },
+  smartphones: { icon: 'cellphone', accent: '#4A7C78', tagline: 'Flagship cameras & 5G powerhouses' },
 };
 
 export default function CategoriesScreen() {
@@ -94,7 +94,7 @@ export default function CategoriesScreen() {
 
   const meta = DEPT_META[activeSlug] || {
     icon: 'shape-outline',
-    accent: '#3B6E8C',
+    accent: '#4A7C78',
     tagline: 'Handpicked top-rated items in this collection',
   };
   const activeName =
@@ -106,7 +106,7 @@ export default function CategoriesScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          padding: 16,
+          padding: 16, paddingTop: 52,
           maxWidth: 1300,
           width: '100%',
           alignSelf: 'center',
@@ -131,7 +131,7 @@ export default function CategoriesScreen() {
                   selected={selected}
                   icon={cMeta?.icon || 'tag-outline'}
                   onPress={() => setActiveSlug(cat.slug)}
-                  style={selected ? { backgroundColor: '#2E4352' } : undefined}
+                  style={selected ? { backgroundColor: '#3D6B67' } : undefined}
                   textStyle={selected ? { color: '#FFFFFF', fontWeight: '800' } : undefined}
                 >
                   {cat.name}
@@ -146,7 +146,7 @@ export default function CategoriesScreen() {
           elevation={2}
           style={[
             styles.spotlightCard,
-            { backgroundColor: '#2E4352', borderColor: meta.accent },
+            { backgroundColor: '#3D6B67', borderColor: meta.accent },
           ]}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
@@ -167,7 +167,7 @@ export default function CategoriesScreen() {
           </View>
           <Button
             mode="contained"
-            buttonColor="#3B6E8C"
+            buttonColor="#4A7C78"
             icon="arrow-right"
             contentStyle={{ flexDirection: 'row-reverse' }}
             onPress={() => router.push('/(app)/(tabs)/search')}
@@ -179,7 +179,7 @@ export default function CategoriesScreen() {
         {/* Live Interactive Product Showcase for Selected Department */}
         {loading ? (
           <View style={{ paddingVertical: 40, alignItems: 'center' }}>
-            <ActivityIndicator size="large" color="#3B6E8C" />
+            <ActivityIndicator size="large" color="#4A7C78" />
           </View>
         ) : (
           <View
@@ -212,7 +212,7 @@ export default function CategoriesScreen() {
                       <Text variant="titleSmall" numberOfLines={1} style={{ fontWeight: '700', marginTop: 2 }}>
                         {item.title}
                       </Text>
-                      <Text variant="titleMedium" style={{ fontWeight: '900', color: '#3B6E8C', marginTop: 4 }}>
+                      <Text variant="titleMedium" style={{ fontWeight: '900', color: '#4A7C78', marginTop: 4 }}>
                         ${salePrice.toFixed(2)}
                       </Text>
                     </View>

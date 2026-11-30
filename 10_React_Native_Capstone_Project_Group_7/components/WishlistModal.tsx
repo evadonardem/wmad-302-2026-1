@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Image, ScrollView, StyleSheet } from 'react-native';
+import { View, Image, ScrollView, StyleSheet, SafeAreaView } from 'react-native';
 import {
-  Modal,
-  Portal,
   Text,
   Button,
   IconButton,
@@ -54,6 +52,8 @@ export function WishlistModal({ visible, onDismiss }: Props) {
     };
   }, [visible, wishlistIds]);
 
+  if (!visible) return null;
+
   const totalBoardValue = items.reduce(
     (sum, p) => sum + p.price * (1 - (p.discountPercentage || 0) / 100),
     0
@@ -65,105 +65,105 @@ export function WishlistModal({ visible, onDismiss }: Props) {
   };
 
   return (
-    <Portal>
-      <Modal
-        visible={visible}
-        onDismiss={onDismiss}
-        contentContainerStyle={[styles.modal, { backgroundColor: theme.colors.surface }]}
-      >
-        <View style={styles.header}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Icon source="heart-multiple" size={24} color="#3B6E8C" />
-            <View>
-              <Text variant="titleLarge" style={{ fontWeight: '900' }}>
-                Saved Wishlist Board
-              </Text>
-              <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                {items.length} saved • Est. Total ${totalBoardValue.toFixed(2)}
-              </Text>
-            </View>
+    <SafeAreaView style={[styles.fullScreen, { backgroundColor: theme.colors.background }]}>
+      <View style={styles.header}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Icon source="heart-multiple" size={26} color={theme.colors.secondary} />
+          <View>
+            <Text variant="headlineSmall" style={{ fontWeight: '900' }}>
+              Saved Wishlist
+            </Text>
+            <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+              {items.length} saved • Total ${totalBoardValue.toFixed(2)}
+            </Text>
           </View>
-          <IconButton icon="close" size={22} onPress={onDismiss} />
         </View>
+        <IconButton icon="close" size={24} mode="contained-tonal" onPress={onDismiss} />
+      </View>
 
-        {loading ? (
-          <View style={styles.center}>
-            <ActivityIndicator size="large" color="#3B6E8C" />
-          </View>
-        ) : items.length === 0 ? (
-          <View style={styles.center}>
-            <Icon source="heart-plus-outline" size={44} color={theme.colors.onSurfaceVariant} />
-            <Text variant="titleMedium" style={{ fontWeight: '700', marginTop: 8 }}>
-              Your wishlist board is empty
-            </Text>
-            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, textAlign: 'center', marginTop: 4 }}>
-              Tap the heart icon on any product to track prices and save items for later.
-            </Text>
-          </View>
-        ) : (
-          <>
-            <ScrollView style={{ maxHeight: 340, marginVertical: 10 }} contentContainerStyle={{ gap: 8 }}>
-              {items.map((item) => {
-                const salePrice = item.price * (1 - (item.discountPercentage || 0) / 100);
-                return (
-                  <Surface
-                    key={item.id}
-                    elevation={1}
-                    style={[styles.rowCard, { backgroundColor: theme.colors.surfaceVariant }]}
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={theme.colors.primary} />
+        </View>
+      ) : items.length === 0 ? (
+        <View style={styles.center}>
+          <Icon source="heart-plus-outline" size={52} color={theme.colors.primary} />
+          <Text variant="titleLarge" style={{ fontWeight: '800', marginTop: 12 }}>
+            No saved items yet
+          </Text>
+          <Text
+            variant="bodyMedium"
+            style={{ color: theme.colors.onSurfaceVariant, textAlign: 'center', marginTop: 6, maxWidth: 300 }}
+          >
+            Tap the heart icon on any item while browsing to save it here.
+          </Text>
+          <Button mode="contained" style={{ marginTop: 18 }} onPress={onDismiss}>
+            Back to Shop
+          </Button>
+        </View>
+      ) : (
+        <>
+          <ScrollView style={{ flex: 1, marginVertical: 12 }} contentContainerStyle={{ gap: 10 }}>
+            {items.map((item) => {
+              const salePrice = item.price * (1 - (item.discountPercentage || 0) / 100);
+              return (
+                <Surface
+                  key={item.id}
+                  elevation={1}
+                  style={[styles.rowCard, { backgroundColor: theme.colors.surface }]}
+                >
+                  <Image source={{ uri: item.thumbnail }} style={styles.thumb} />
+                  <View style={{ flex: 1 }}>
+                    <Text variant="titleSmall" numberOfLines={2} style={{ fontWeight: '700' }}>
+                      {item.title}
+                    </Text>
+                    <Text variant="titleMedium" style={{ color: theme.colors.primary, fontWeight: '900', marginTop: 2 }}>
+                      ${salePrice.toFixed(2)}
+                    </Text>
+                  </View>
+                  <Button
+                    mode="contained"
+                    compact
+                    onPress={() => {
+                      addToCart(item, 1);
+                      toggleWishlist?.(item.id);
+                    }}
                   >
-                    <Image source={{ uri: item.thumbnail }} style={styles.thumb} />
-                    <View style={{ flex: 1 }}>
-                      <Text variant="titleSmall" numberOfLines={1} style={{ fontWeight: '700' }}>
-                        {item.title}
-                      </Text>
-                      <Text variant="labelLarge" style={{ color: '#3B6E8C', fontWeight: '900' }}>
-                        ${salePrice.toFixed(2)}
-                      </Text>
-                    </View>
-                    <Button
-                      mode="contained"
-                      compact
-                      buttonColor="#3B6E8C"
-                      onPress={() => {
-                        addToCart(item, 1);
-                        toggleWishlist?.(item.id);
-                      }}
-                    >
-                      Move to Cart
-                    </Button>
-                    <IconButton
-                      icon="delete-outline"
-                      size={18}
-                      onPress={() => toggleWishlist?.(item.id)}
-                    />
-                  </Surface>
-                );
-              })}
-            </ScrollView>
+                    Add to Bag
+                  </Button>
+                  <IconButton
+                    icon="delete-outline"
+                    size={20}
+                    onPress={() => toggleWishlist?.(item.id)}
+                  />
+                </Surface>
+              );
+            })}
+          </ScrollView>
 
-            <Button
-              mode="contained"
-              icon="cart-arrow-down"
-              buttonColor="#2E4352"
-              onPress={handleMoveAllToCart}
-            >
-              Move All {items.length} Items to Cart (${totalBoardValue.toFixed(2)})
-            </Button>
-          </>
-        )}
-      </Modal>
-    </Portal>
+          <Button
+            mode="contained"
+            icon="shopping-outline"
+            contentStyle={{ paddingVertical: 6 }}
+            onPress={handleMoveAllToCart}
+          >
+            Move All {items.length} Items to Bag (${totalBoardValue.toFixed(2)})
+          </Button>
+        </>
+      )}
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  modal: {
-    margin: 16,
+  fullScreen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 110,
     padding: 20,
-    borderRadius: 24,
-    maxWidth: 540,
-    width: '94%',
-    alignSelf: 'center',
   },
   header: {
     flexDirection: 'row',
@@ -171,19 +171,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   center: {
-    paddingVertical: 36,
+    flex: 1,
+    justifyContent: 'center',
     alignItems: 'center',
   },
   rowCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 10,
-    borderRadius: 14,
-    gap: 8,
+    padding: 12,
+    borderRadius: 16,
+    gap: 10,
   },
   thumb: {
-    width: 48,
-    height: 48,
-    borderRadius: 10,
+    width: 58,
+    height: 58,
+    borderRadius: 12,
   },
 });

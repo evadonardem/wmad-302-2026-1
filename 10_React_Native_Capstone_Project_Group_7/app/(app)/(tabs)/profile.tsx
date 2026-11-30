@@ -75,7 +75,7 @@ export default function ProfileScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          padding: 14,
+          padding: 14, paddingTop: 52,
           maxWidth: 1180,
           width: '100%',
           alignSelf: 'center',
@@ -92,7 +92,7 @@ export default function ProfileScreen() {
               styles.memberCard,
               {
                 flex: isWide ? 1.3 : undefined,
-                backgroundColor: '#2E4352',
+                backgroundColor: '#3D6B67',
               },
             ]}
           >
@@ -102,7 +102,7 @@ export default function ProfileScreen() {
                   <Image source={{ uri: user.image }} style={styles.avatarImg} />
                 ) : (
                   <View style={styles.avatarFallback}>
-                    <Text style={{ color: '#2E4352', fontWeight: '800', fontSize: 18 }}>
+                    <Text style={{ color: '#3D6B67', fontWeight: '800', fontSize: 18 }}>
                       {(user?.firstName?.[0] || 'E').toUpperCase()}
                     </Text>
                   </View>
@@ -343,40 +343,19 @@ export default function ProfileScreen() {
         </Surface>
       </ScrollView>
 
-      <Portal>
-        <Modal
-          visible={editModal}
-          onDismiss={() => setEditModal(false)}
-          contentContainerStyle={[styles.editModal, { backgroundColor: theme.colors.surface }]}
-        >
-          <Text variant="titleMedium" style={{ fontWeight: '800', marginBottom: 12 }}>
-            Edit Delivery Details
-          </Text>
-          <TextInput
-            mode="outlined"
-            label="City / Region"
-            value={shippingCity}
-            onChangeText={setShippingCity}
-            style={{ marginBottom: 10 }}
-          />
-          <TextInput
-            mode="outlined"
-            label="Contact Number"
-            value={phoneNum}
-            onChangeText={setPhoneNum}
-            style={{ marginBottom: 14 }}
-          />
-          <Button
-            mode="contained"
-            onPress={() => {
-              setEditModal(false);
-              setSnackbarMsg('Saved delivery details!');
-            }}
-          >
-            Save
+      {editModal && (
+        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 120, backgroundColor: theme.colors.background, padding: 20 }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+            <Text variant="headlineSmall" style={{ fontWeight: "900" }}>Edit Delivery Details</Text>
+            <Button mode="text" onPress={() => setEditModal(false)}>Close</Button>
+          </View>
+          <TextInput mode="outlined" label="City / Region" value={shippingCity} onChangeText={setShippingCity} style={{ marginBottom: 12 }} />
+          <TextInput mode="outlined" label="Contact Number" value={phoneNum} onChangeText={setPhoneNum} style={{ marginBottom: 18 }} />
+          <Button mode="contained" contentStyle={{ paddingVertical: 6 }} onPress={() => { setEditModal(false); setSnackbarMsg("Saved delivery details!"); }}>
+            Save Preferences
           </Button>
-        </Modal>
-      </Portal>
+        </View>
+      )}
 
       <Snackbar visible={!!snackbarMsg} onDismiss={() => setSnackbarMsg('')} duration={2000}>
         {snackbarMsg}
@@ -388,7 +367,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   memberCard: {
     borderRadius: 20,
-    padding: 16,
+    padding: 16, paddingTop: 52,
   },
   memberTop: {
     flexDirection: 'row',
@@ -407,7 +386,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#DCE7EE',
+    backgroundColor: '#E3EFEA',
     alignItems: 'center',
     justifyContent: 'center',
   },

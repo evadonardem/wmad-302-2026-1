@@ -2,9 +2,8 @@ import React, { useState } from 'react';
 import {
   View,
   Pressable,
-  ScrollView,
   StyleSheet,
-  useWindowDimensions,
+  SafeAreaView,
 } from 'react-native';
 import { Tabs, useRouter, usePathname } from 'expo-router';
 import {
@@ -12,8 +11,6 @@ import {
   useTheme,
   Icon,
   IconButton,
-  Modal,
-  Portal,
   Divider,
 } from 'react-native-paper';
 import { useCart } from '@/context/CartContext';
@@ -22,21 +19,17 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 import { WishlistModal } from '@/components/WishlistModal';
 
 const NAV_ITEMS = [
-  { name: 'home', label: 'Shop', icon: 'storefront-outline', path: '/(app)/(tabs)/home' },
-  { name: 'categories', label: 'Explore', icon: 'view-grid-outline', path: '/(app)/(tabs)/categories' },
-  { name: 'search', label: 'Search', icon: 'magnify', path: '/(app)/(tabs)/search' },
-  { name: 'cart', label: 'Bag', icon: 'shopping-outline', path: '/(app)/(tabs)/cart' },
-  { name: 'profile', label: 'Profile', icon: 'account-outline', path: '/(app)/(tabs)/profile' },
+  { name: 'home', label: 'Discover Shop', subtitle: 'Curated deals & daily drops', icon: 'storefront-outline', path: '/(app)/(tabs)/home' },
+  { name: 'categories', label: 'Collections', subtitle: 'Browse by department', icon: 'view-grid-outline', path: '/(app)/(tabs)/categories' },
+  { name: 'search', label: 'Search & Filter', subtitle: 'Find specific items fast', icon: 'magnify', path: '/(app)/(tabs)/search' },
+  { name: 'cart', label: 'Shopping Bag', subtitle: 'Review items & checkout', icon: 'shopping-outline', path: '/(app)/(tabs)/cart' },
+  { name: 'profile', label: 'My Account', subtitle: 'Orders, receipts & profile', icon: 'account-outline', path: '/(app)/(tabs)/profile' },
 ] as const;
 
-const BUDGET_CAPS = [null, 100, 250, 500] as const;
-
-function TopCommandShell() {
+export default function AppTabsLayout() {
   const theme = useTheme();
   const router = useRouter();
   const pathname = usePathname();
-  const { width } = useWindowDimensions();
-  const isWide = width >= 860;
 
   const { totals } = useCart();
   const { user, logout } = useAuth();
@@ -46,296 +39,57 @@ function TopCommandShell() {
     : Array.isArray(mkt.wishlistIds)
     ? mkt.wishlistIds
     : [];
-  const { isDarkMode, toggleDarkMode } = mkt;
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [fullMenuOpen, setFullMenuOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
-  const [budgetIdx, setBudgetIdx] = useState(0);
 
-  const cartTotal = Number(
-    (totals as any)?.total ??
-      (totals as any)?.finalTotal ??
-      (totals as any)?.grandTotal ??
-      (totals as any)?.subtotal ??
-      0
-  );
   const cartQty = Number((totals as any)?.totalQuantity ?? (totals as any)?.itemCount ?? 0);
-  const activeBudget = BUDGET_CAPS[budgetIdx];
-  const budgetRatio = activeBudget ? Math.min(1.2, cartTotal / activeBudget) : 0;
-  const overBudget = activeBudget !== null && cartTotal > activeBudget;
-
-  return (
-    <View
-      style={[
-        styles.shellWrapper,
-        {
-          backgroundColor: theme.colors.surface,
-          borderBottomColor: theme.colors.outlineVariant,
-        },
-      ]}
-    >
-      {/* Compact Row 1: Fits cleanly inside 375px-412px phone screens */}
-      <View style={styles.topRow}>
-        <View style={styles.leftGroup}>
-          {!isWide && (
-            <IconButton
-              icon="menu"
-              size={20}
-              style={{ margin: 0, width: 32, height: 32 }}
-              onPress={() => setDrawerOpen(true)}
-            />
-          )}
-          <Pressable
-            style={styles.brand}
-            onPress={() => router.push('/(app)/(tabs)/home')}
-          >
-            <View style={[styles.brandIcon, { backgroundColor: theme.colors.primary }]}>
-              <Icon source="shopping" size={14} color="#F8FAFC" />
-            </View>
-            <Text variant="titleSmall" style={{ fontWeight: '800', color: theme.colors.onSurface }}>
-              Aether<Text style={{ color: theme.colors.primary }}>Shop</Text>
-            </Text>
-          </Pressable>
-        </View>
-
-        {isWide && (
-          <View style={[styles.desktopSegment, { backgroundColor: theme.colors.surfaceVariant }]}>
-            {NAV_ITEMS.map((item) => {
-              const active = pathname.includes(`/${item.name}`);
-              return (
-                <Pressable
-                  key={item.name}
-                  onPress={() => router.push(item.path as any)}
-                  style={[
-                    styles.segmentBtn,
-                    active && { backgroundColor: theme.colors.primary },
-                  ]}
-                >
-                  <Icon
-                    source={item.icon}
-                    size={15}
-                    color={active ? '#F8FAFC' : theme.colors.onSurfaceVariant}
-                  />
-                  <Text
-                    variant="labelMedium"
-                    style={{
-                      fontWeight: active ? '700' : '600',
-                      color: active ? '#F8FAFC' : theme.colors.onSurface,
-                    }}
-                  >
-                    {item.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        )}
-
-        <View style={styles.rightGroup}>
-          <Pressable
-            onPress={() => setBudgetIdx((i) => (i + 1) % BUDGET_CAPS.length)}
-            style={[
-              styles.utilityChip,
-              {
-                backgroundColor: overBudget
-                  ? '#F8D7DA'
-                  : activeBudget
-                  ? theme.colors.primaryContainer
-                  : theme.colors.surfaceVariant,
-              },
-            ]}
-          >
-            <Icon
-              source="shield-check-outline"
-              size={14}
-              color={overBudget ? '#B94A48' : theme.colors.primary}
-            />
-            <Text
-              variant="labelSmall"
-              style={{
-                fontWeight: '700',
-                fontSize: 11,
-                color: overBudget ? '#B94A48' : theme.colors.primary,
-              }}
-            >
-              {activeBudget ? `$${activeBudget}` : 'Limit'}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setWishlistOpen(true)}
-            style={[styles.utilityChip, { backgroundColor: theme.colors.surfaceVariant }]}
-          >
-            <Icon source="heart-outline" size={14} color={theme.colors.secondary} />
-            <Text variant="labelSmall" style={{ fontWeight: '700', fontSize: 11 }}>
-              {wishlist.length}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => router.push('/(app)/(tabs)/cart')}
-            style={[styles.bagBtn, { backgroundColor: theme.colors.primary }]}
-          >
-            <Icon source="shopping-outline" size={14} color="#F8FAFC" />
-            <Text variant="labelSmall" style={{ color: '#F8FAFC', fontWeight: '800', fontSize: 11 }}>
-              {cartQty} • ${cartTotal.toFixed(0)}
-            </Text>
-          </Pressable>
-
-          <IconButton
-            icon={isDarkMode ? 'white-balance-sunny' : 'moon-waning-crescent'}
-            size={16}
-            style={{ margin: 0, width: 28, height: 28 }}
-            onPress={toggleDarkMode}
-          />
-        </View>
-      </View>
-
-      {/* Compact Row 2: Mobile Navigation Strip (fits comfortably without cutting off) */}
-      {!isWide && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.mobilePillStrip}
-        >
-          {NAV_ITEMS.map((item) => {
-            const active = pathname.includes(`/${item.name}`);
-            return (
-              <Pressable
-                key={item.name}
-                onPress={() => router.push(item.path as any)}
-                style={[
-                  styles.mobilePill,
-                  {
-                    backgroundColor: active
-                      ? theme.colors.primary
-                      : theme.colors.surfaceVariant,
-                  },
-                ]}
-              >
-                <Icon
-                  source={item.icon}
-                  size={14}
-                  color={active ? '#F8FAFC' : theme.colors.onSurfaceVariant}
-                />
-                <Text
-                  variant="labelSmall"
-                  style={{
-                    fontWeight: active ? '700' : '600',
-                    color: active ? '#F8FAFC' : theme.colors.onSurface,
-                  }}
-                >
-                  {item.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      )}
-
-      {activeBudget !== null && (
-        <View style={styles.budgetBar}>
-          <View
-            style={{
-              height: '100%',
-              width: `${Math.min(100, Math.round(budgetRatio * 100))}%`,
-              backgroundColor: overBudget ? '#B94A48' : theme.colors.primary,
-            }}
-          />
-        </View>
-      )}
-
-      {/* Slide-out Side Drawer */}
-      <Portal>
-        <Modal
-          visible={drawerOpen}
-          onDismiss={() => setDrawerOpen(false)}
-          contentContainerStyle={[
-            styles.drawerSheet,
-            { backgroundColor: theme.colors.surface },
-          ]}
-        >
-          <View style={styles.drawerHeader}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={[styles.avatarCircle, { backgroundColor: theme.colors.primary }]}>
-                <Text style={{ color: '#F8FAFC', fontWeight: '800', fontSize: 15 }}>
-                  {(user?.firstName?.[0] || 'M').toUpperCase()}
-                </Text>
-              </View>
-              <View>
-                <Text variant="titleSmall" style={{ fontWeight: '800' }}>
-                  {user ? `${user.firstName} ${user.lastName}` : 'Member'}
-                </Text>
-                <Text variant="labelSmall" style={{ color: theme.colors.primary }}>
-                  Standard Member
-                </Text>
-              </View>
-            </View>
-            <IconButton icon="close" size={18} onPress={() => setDrawerOpen(false)} />
-          </View>
-
-          <Divider style={{ marginVertical: 10 }} />
-
-          {NAV_ITEMS.map((item) => {
-            const active = pathname.includes(`/${item.name}`);
-            return (
-              <Pressable
-                key={item.name}
-                onPress={() => {
-                  setDrawerOpen(false);
-                  router.push(item.path as any);
-                }}
-                style={[
-                  styles.drawerLink,
-                  active && { backgroundColor: theme.colors.primaryContainer },
-                ]}
-              >
-                <Icon
-                  source={item.icon}
-                  size={18}
-                  color={active ? theme.colors.primary : theme.colors.onSurfaceVariant}
-                />
-                <Text
-                  variant="bodyMedium"
-                  style={{
-                    fontWeight: active ? '700' : '500',
-                    color: active ? theme.colors.primary : theme.colors.onSurface,
-                  }}
-                >
-                  {item.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-
-          <Divider style={{ marginVertical: 10 }} />
-
-          <Pressable
-            onPress={() => {
-              setDrawerOpen(false);
-              logout?.();
-            }}
-            style={styles.drawerLink}
-          >
-            <Icon source="logout" size={18} color="#B94A48" />
-            <Text variant="bodyMedium" style={{ color: '#B94A48', fontWeight: '600' }}>
-              Sign Out
-            </Text>
-          </Pressable>
-        </Modal>
-      </Portal>
-
-      <WishlistModal visible={wishlistOpen} onDismiss={() => setWishlistOpen(false)} />
-    </View>
-  );
-}
-
-export default function AppTabsLayout() {
-  const theme = useTheme();
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <TopCommandShell />
+      {/* Minimalist Floating Corner Pills (Zero top bar, zero bottom bar!) */}
+      <View style={styles.floatingCorner} pointerEvents="box-none">
+        <Pressable
+          onPress={() => setWishlistOpen(true)}
+          style={[
+            styles.cornerChip,
+            { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant },
+          ]}
+        >
+          <Icon source="heart-outline" size={16} color={theme.colors.secondary} />
+          <Text variant="labelSmall" style={{ fontWeight: '800', color: theme.colors.onSurface }}>
+            {wishlist.length}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => router.push('/(app)/(tabs)/cart')}
+          style={[
+            styles.cornerChip,
+            { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant },
+          ]}
+        >
+          <Icon source="shopping-outline" size={16} color={theme.colors.primary} />
+          <Text variant="labelSmall" style={{ fontWeight: '800', color: theme.colors.onSurface }}>
+            {cartQty}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => setFullMenuOpen(true)}
+          style={[
+            styles.menuPill,
+            { backgroundColor: theme.colors.primary },
+          ]}
+        >
+          <Icon source="menu" size={18} color="#FFFFFF" />
+          <Text variant="labelSmall" style={{ color: '#FFFFFF', fontWeight: '800' }}>
+            Menu
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* Main Full-Screen Content */}
       <Tabs
         screenOptions={{
           headerShown: false,
@@ -348,124 +102,151 @@ export default function AppTabsLayout() {
         <Tabs.Screen name="cart" />
         <Tabs.Screen name="profile" />
       </Tabs>
+
+      {/* Full-Screen Navigation Overlay (No tiny popup!) */}
+      {fullMenuOpen && (
+        <SafeAreaView style={[styles.fullScreenOverlay, { backgroundColor: theme.colors.background }]}>
+          <View style={styles.fullMenuHeader}>
+            <View>
+              <Text variant="labelSmall" style={{ color: theme.colors.primary, fontWeight: '800' }}>
+                NAVIGATION
+              </Text>
+              <Text variant="headlineSmall" style={{ fontWeight: '900', color: theme.colors.onBackground }}>
+                Where to next, {user?.firstName || 'Shopper'}?
+              </Text>
+            </View>
+            <IconButton
+              icon="close"
+              size={24}
+              mode="contained-tonal"
+              onPress={() => setFullMenuOpen(false)}
+            />
+          </View>
+
+          <View style={{ gap: 10, marginTop: 16 }}>
+            {NAV_ITEMS.map((item) => {
+              const active = pathname.includes(`/${item.name}`);
+              return (
+                <Pressable
+                  key={item.name}
+                  onPress={() => {
+                    setFullMenuOpen(false);
+                    router.push(item.path as any);
+                  }}
+                  style={[
+                    styles.fullNavCard,
+                    {
+                      backgroundColor: active ? theme.colors.primaryContainer : theme.colors.surface,
+                      borderColor: active ? theme.colors.primary : theme.colors.outlineVariant,
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.navIconBox,
+                      { backgroundColor: active ? theme.colors.primary : theme.colors.surfaceVariant },
+                    ]}
+                  >
+                    <Icon
+                      source={item.icon}
+                      size={22}
+                      color={active ? '#FFFFFF' : theme.colors.primary}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text variant="titleMedium" style={{ fontWeight: '800', color: theme.colors.onSurface }}>
+                      {item.label}
+                    </Text>
+                    <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                      {item.subtitle}
+                    </Text>
+                  </View>
+                  <Icon source="chevron-right" size={22} color={theme.colors.onSurfaceVariant} />
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Divider style={{ marginVertical: 20 }} />
+
+          <Pressable
+            onPress={() => {
+              setFullMenuOpen(false);
+              logout?.();
+            }}
+            style={[
+              styles.fullNavCard,
+              { backgroundColor: '#FDF2F2', borderColor: '#F5C2C2' },
+            ]}
+          >
+            <Icon source="logout" size={22} color="#C25959" />
+            <Text variant="titleMedium" style={{ fontWeight: '800', color: '#C25959' }}>
+              Sign Out
+            </Text>
+          </Pressable>
+        </SafeAreaView>
+      )}
+
+      {/* Full-Screen Wishlist View */}
+      <WishlistModal visible={wishlistOpen} onDismiss={() => setWishlistOpen(false)} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  shellWrapper: {
-    borderBottomWidth: 1,
-    paddingTop: 6,
-    paddingBottom: 8,
-    zIndex: 40,
-  },
-  topRow: {
-    maxWidth: 1280,
-    width: '100%',
-    alignSelf: 'center',
-    paddingHorizontal: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 4,
-  },
-  leftGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  brand: {
+  floatingCorner: {
+    position: 'absolute',
+    top: 12,
+    right: 14,
+    zIndex: 60,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  brandIcon: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  desktopSegment: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 4,
-    borderRadius: 999,
-    gap: 4,
-  },
-  segmentBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-  },
-  rightGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  utilityChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 7,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  bagBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  mobilePillStrip: {
-    paddingHorizontal: 10,
-    paddingTop: 6,
-    gap: 6,
-  },
-  mobilePill: {
+  cornerChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  menuPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
     borderRadius: 999,
   },
-  budgetBar: {
-    height: 3,
-    backgroundColor: 'rgba(59, 110, 140, 0.15)',
-    marginTop: 6,
+  fullScreenOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 100,
+    padding: 20,
   },
-  drawerSheet: {
-    marginLeft: 12,
-    marginRight: 'auto',
-    width: 260,
-    maxWidth: '80%',
-    borderRadius: 20,
-    padding: 16,
-  },
-  drawerHeader: {
+  fullMenuHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  avatarCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  drawerLink: {
+  fullNavCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 10,
-    borderRadius: 12,
+    gap: 14,
+    padding: 14,
+    borderRadius: 18,
+    borderWidth: 1.5,
+  },
+  navIconBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

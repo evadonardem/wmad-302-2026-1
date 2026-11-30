@@ -128,7 +128,7 @@ export default function SearchScreen() {
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <View style={styles.inner}>
         {/* Search Input */}
-        <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
+        <View style={{ paddingHorizontal: 16, paddingTop: 46 }}>
           <Searchbar
             placeholder="Search gadgets, beauty, home, fashion..."
             value={query}
@@ -186,7 +186,7 @@ export default function SearchScreen() {
 
         {loading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color="#3B6E8C" />
+            <ActivityIndicator size="large" color="#4A7C78" />
           </View>
         ) : sortedResults.length === 0 ? (
           <View style={styles.center}>
@@ -242,7 +242,7 @@ export default function SearchScreen() {
                           <Icon
                             source={wishlisted ? 'heart' : 'heart-outline'}
                             size={17}
-                            color={wishlisted ? '#3B6E8C' : '#4B5563'}
+                            color={wishlisted ? '#4A7C78' : '#4B5563'}
                           />
                         </TouchableOpacity>
                       </View>
@@ -250,7 +250,7 @@ export default function SearchScreen() {
                         <Text variant="labelLarge" numberOfLines={2} style={{ minHeight: 36, fontWeight: '700' }}>
                           {product.title}
                         </Text>
-                        <Text variant="titleMedium" style={{ color: '#3B6E8C', fontWeight: '900', marginTop: 4 }}>
+                        <Text variant="titleMedium" style={{ color: '#4A7C78', fontWeight: '900', marginTop: 4 }}>
                           ${discounted.toFixed(2)}
                         </Text>
                       </View>
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 8,
-    backgroundColor: '#3B6E8C',
+    backgroundColor: '#4A7C78',
     color: '#FFFFFF',
     fontWeight: '800',
   },
