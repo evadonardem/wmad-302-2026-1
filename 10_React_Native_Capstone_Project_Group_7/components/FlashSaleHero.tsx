@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     gap: 12,
-    minWidth: 160,
+    minWidth: '100%',
     flex: 1,
   },
   voucherCode: {

@@ -153,7 +153,7 @@ export default function HomeScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <MaterialCommunityIcons name="magnify" size={20} color="#EE4D2D" />
               <Text style={{ color: theme.colors.onSurfaceVariant, marginLeft: 8, fontSize: 13 }}>
-                Search phones, laptops, skincare, bundles...
+                Search products, deals...
               </Text>
             </View>
             <View
