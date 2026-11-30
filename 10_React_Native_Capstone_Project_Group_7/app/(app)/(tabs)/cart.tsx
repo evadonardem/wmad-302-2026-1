@@ -1,536 +1,473 @@
-/**
- * Cart & Checkout Screen - Marketplace
- * Uses CartContext (useReducer + AsyncStorage), promo codes, and DummyJSON POST /carts/add
- */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
-  Text,
   ScrollView,
   Image,
   TouchableOpacity,
-  Alert,
+  StyleSheet,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-  Card,
+  Text,
+  Surface,
   Button,
   IconButton,
-  TextInput as PaperTextInput,
+  Checkbox,
   Divider,
-  Modal,
-  Portal,
+  TextInput,
   Chip,
+  Snackbar,
   useTheme,
+  Icon,
 } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useCart } from '@/context/CartContext';
-import { useAuth } from '@/context/AuthContext';
-import { useMarketplace } from '@/context/MarketplaceContext';
+
+const QUICK_PROMOS = ['WELCOME10', 'GROUP7', 'SAVE20'];
 
 export default function CartScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const { user } = useAuth();
-  const {
-    items,
-    coupon,
-    totals,
-    isCheckingOut,
-    updateQuantity,
-    removeFromCart,
-    applyCoupon,
-    removeCoupon,
-    checkout,
-  } = useCart();
-  const { addresses, recordOrder } = useMarketplace();
+  const { width } = useWindowDimensions();
+  const isWide = width >= 860;
 
-  const [couponInput, setCouponInput] = useState<string>('');
-  const [couponFeedback, setCouponFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const cart = useCart() as any;
+  const items: any[] = Array.isArray(cart.items) ? cart.items : [];
+  const { updateQuantity, removeFromCart } = cart;
 
-  // Checkout & Confirmation Modals
-  const [checkoutVisible, setCheckoutVisible] = useState<boolean>(false);
-  const [recipientName, setRecipientName] = useState<string>(
-    user ? `${user.firstName} ${user.lastName}` : ''
-  );
-  const [shippingAddress, setShippingAddress] = useState<string>(() => {
-    const def = addresses.find((a) => a.isDefault) || addresses[0];
-    return def ? `${def.street}, ${def.city} ${def.postalCode}` : '';
-  });
-  const [paymentMethod, setPaymentMethod] = useState<string>('Cash on Delivery');
-  const [confirmedOrderId, setConfirmedOrderId] = useState<number | null>(null);
-  const [confirmedTotal, setConfirmedTotal] = useState<number>(0);
+  // Track which product IDs are selected for checkout (default: all selected)
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedCode, setAppliedCode] = useState<string | null>(cart.promoCode || null);
+  const [deliveryMode, setDeliveryMode] = useState<'standard' | 'express'>('standard');
+  const [snackbarMsg, setSnackbarMsg] = useState('');
 
-  const handleApplyCoupon = () => {
-    const result = applyCoupon(couponInput);
-    setCouponFeedback({ ok: result.success, text: result.message });
-    if (result.success) {
-      setCouponInput('');
-    }
-  };
-
-  const openCheckoutModal = () => {
-    const def = addresses.find((a) => a.isDefault) || addresses[0];
-    if (!recipientName && user) {
-      setRecipientName(`${user.firstName} ${user.lastName}`);
-    }
-    if (!shippingAddress && def) {
-      setShippingAddress(`${def.street}, ${def.city} ${def.postalCode}`);
-    }
-    setCheckoutVisible(true);
-  };
-
-  const handlePlaceOrder = async () => {
-    if (!recipientName.trim()) {
-      Alert.alert('Validation Error', 'Recipient name is required.');
-      return;
-    }
-    if (!shippingAddress.trim()) {
-      Alert.alert('Validation Error', 'Shipping address is required.');
-      return;
-    }
-
-    const orderSnapshotTotal = totals.finalTotal;
-    const orderSnapshotItems = items.map((item) => {
-      const discountedUnit = item.price * (1 - (item.discountPercentage || 0) / 100);
-      return {
-        id: item.productId,
-        title: item.title,
-        price: item.price,
-        quantity: item.quantity,
-        total: item.price * item.quantity,
-        discountPercentage: item.discountPercentage,
-        discountedTotal: discountedUnit * item.quantity,
-        thumbnail: item.thumbnail,
-      };
+  // Automatically select newly added items while preserving unchecked items
+  useEffect(() => {
+    setSelectedIds((prev) => {
+      const currentIds = items.map((entry) => (entry.product || entry).id);
+      if (prev.length === 0 && currentIds.length > 0) return currentIds;
+      const stillInCart = prev.filter((id) => currentIds.includes(id));
+      const brandNew = currentIds.filter((id) => !prev.includes(id));
+      return [...stillInCart, ...brandNew];
     });
+  }, [items]);
 
-    try {
-      const apiResponse = await checkout(user?.id ?? 1);
-      const orderId = apiResponse.id || Math.floor(1000 + Math.random() * 9000);
+  const toggleSelect = (id: number) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
-      recordOrder({
-        id: orderId,
-        userId: user?.id ?? 1,
-        products: orderSnapshotItems,
-        total: totals.subtotal,
-        discountedTotal: orderSnapshotTotal,
-        totalProducts: orderSnapshotItems.length,
-        totalQuantity: orderSnapshotItems.reduce((acc, i) => acc + i.quantity, 0),
-        orderDate: new Date().toISOString(),
-        status: 'Processing',
-        shippingAddress: `${recipientName.trim()} — ${shippingAddress.trim()}`,
-        paymentMethod,
-      });
-
-      setCheckoutVisible(false);
-      setConfirmedOrderId(orderId);
-      setConfirmedTotal(orderSnapshotTotal);
-      setCouponFeedback(null);
-    } catch (err) {
-      Alert.alert(
-        'Checkout Failed',
-        err instanceof Error ? err.message : 'Could not complete order.'
-      );
+  const allSelected = items.length > 0 && selectedIds.length === items.length;
+  const toggleSelectAll = () => {
+    if (allSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(items.map((entry) => (entry.product || entry).id));
     }
   };
+
+  const selectedEntries = items.filter((entry) =>
+    selectedIds.includes((entry.product || entry).id)
+  );
+
+  const selectedSubtotal = selectedEntries.reduce((sum, entry) => {
+    const p = entry.product || entry;
+    const unit = p.price * (1 - (p.discountPercentage || 0) / 100);
+    return sum + unit * (entry.quantity || 1);
+  }, 0);
+
+  const selectedCount = selectedEntries.reduce((sum, entry) => sum + (entry.quantity || 1), 0);
+
+  const discountAmount =
+    appliedCode === 'WELCOME10'
+      ? selectedSubtotal * 0.1
+      : appliedCode === 'GROUP7'
+      ? selectedSubtotal * 0.15
+      : appliedCode === 'SAVE20' && selectedSubtotal >= 100
+      ? 20
+      : 0;
+
+  const shippingFee =
+    selectedSubtotal === 0
+      ? 0
+      : deliveryMode === 'express'
+      ? 9.99
+      : selectedSubtotal >= 75
+      ? 0
+      : 4.99;
+
+  const finalSelectedTotal = Math.max(0, selectedSubtotal - discountAmount + shippingFee);
+
+  const handleApplyPromo = (codeRaw: string) => {
+    const code = codeRaw.trim().toUpperCase();
+    if (!code) return;
+    if (QUICK_PROMOS.includes(code)) {
+      setAppliedCode(code);
+      cart.applyPromoCode?.(code);
+      setSnackbarMsg(`Promo ${code} applied!`);
+    } else {
+      setSnackbarMsg('Invalid promo code. Try WELCOME10, GROUP7, or SAVE20.');
+    }
+  };
+
+  const handleProceedCheckout = () => {
+    if (selectedIds.length === 0) {
+      setSnackbarMsg('Please check at least 1 item to checkout.');
+      return;
+    }
+    router.push({
+      pathname: '/(app)/checkout' as any,
+      params: {
+        selectedIds: selectedIds.join(','),
+        deliveryMode,
+        promo: appliedCode || '',
+      },
+    });
+  };
+
+  if (items.length === 0) {
+    return (
+      <View style={[styles.emptyContainer, { backgroundColor: theme.colors.background }]}>
+        <View style={[styles.emptyOrb, { backgroundColor: theme.colors.primaryContainer }]}>
+          <Icon source="shopping-outline" size={44} color={theme.colors.primary} />
+        </View>
+        <Text variant="headlineSmall" style={{ fontWeight: '900', marginTop: 14 }}>
+          Your bag is empty
+        </Text>
+        <Text
+          variant="bodyMedium"
+          style={{ color: theme.colors.onSurfaceVariant, textAlign: 'center', marginTop: 6, maxWidth: 290 }}
+        >
+          Add multiple items to your bag—you can check out one item at a time while keeping the rest saved!
+        </Text>
+        <Button
+          mode="contained"
+          style={{ marginTop: 18, borderRadius: 14 }}
+          onPress={() => router.push('/(app)/(tabs)/home')}
+        >
+          Start Shopping
+        </Button>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      {/* Header */}
-      <View
-        style={{
-          backgroundColor: theme.colors.primary,
-          paddingTop: 48,
-          paddingBottom: 16,
-          paddingHorizontal: 16,
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          padding: 16,
+          paddingBottom: 110,
+          maxWidth: 1240,
+          width: '100%',
+          alignSelf: 'center',
         }}
       >
-        <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700' }}>Shopping Cart</Text>
-        <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 2 }}>
-          {totals.totalQuantity} {totals.totalQuantity === 1 ? 'item' : 'items'} in your cart
-        </Text>
-      </View>
-
-      {items.length === 0 ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
-          <MaterialCommunityIcons
-            name="cart-outline"
-            size={72}
-            color={theme.colors.onSurfaceVariant}
-          />
-          <Text
-            style={{
-              fontSize: 19,
-              fontWeight: '700',
-              color: theme.colors.onBackground,
-              marginTop: 14,
-            }}
-          >
-            Your cart is empty
-          </Text>
-          <Text
-            style={{
-              fontSize: 14,
-              color: theme.colors.onSurfaceVariant,
-              textAlign: 'center',
-              marginTop: 6,
-              marginBottom: 20,
-            }}
-          >
-            Explore flash deals and top-rated items to start building your order.
-          </Text>
-          <Button
-            mode="contained"
-            icon="storefront"
-            onPress={() => router.push('/(app)/(tabs)/home')}
-          >
-            Browse Products
-          </Button>
-        </View>
-      ) : (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
-          {/* Cart Items */}
-          {items.map((item) => {
-            const unitDiscounted = item.price * (1 - (item.discountPercentage || 0) / 100);
-            return (
-              <Card
-                key={item.productId}
-                style={{
-                  marginBottom: 12,
-                  backgroundColor: theme.colors.surface,
-                  borderRadius: 12,
-                }}
-                elevation={2}
+        <View style={{ flexDirection: isWide ? 'row' : 'column', gap: 16 }}>
+          {/* Left Column: Selectable Bag Items */}
+          <View style={{ flex: isWide ? 1.4 : undefined, gap: 12 }}>
+            {/* Select All Bar */}
+            <Surface
+              elevation={1}
+              style={[styles.selectAllBar, { backgroundColor: theme.colors.surface }]}
+            >
+              <TouchableOpacity
+                onPress={toggleSelectAll}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
               >
-                <View style={{ flexDirection: 'row', padding: 12, alignItems: 'center' }}>
+                <Checkbox
+                  status={allSelected ? 'checked' : selectedIds.length > 0 ? 'indeterminate' : 'unchecked'}
+                  onPress={toggleSelectAll}
+                />
+                <Text variant="titleSmall" style={{ fontWeight: '800' }}>
+                  Select All ({selectedIds.length}/{items.length} selected)
+                </Text>
+              </TouchableOpacity>
+              <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                Unchecked items stay in bag
+              </Text>
+            </Surface>
+
+            {/* Item Cards with Individual Checkboxes */}
+            {items.map((entry) => {
+              const product = entry.product || entry;
+              const isChecked = selectedIds.includes(product.id);
+              const unitPrice = product.price * (1 - (product.discountPercentage || 0) / 100);
+
+              return (
+                <Surface
+                  key={product.id}
+                  elevation={1}
+                  style={[
+                    styles.itemCard,
+                    {
+                      backgroundColor: theme.colors.surface,
+                      borderColor: isChecked ? theme.colors.primary : theme.colors.outlineVariant,
+                      opacity: isChecked ? 1 : 0.72,
+                    },
+                  ]}
+                >
+                  <Checkbox
+                    status={isChecked ? 'checked' : 'unchecked'}
+                    onPress={() => toggleSelect(product.id)}
+                  />
+
                   <TouchableOpacity
-                    onPress={() => router.push(`/(app)/product/${item.productId}`)}
+                    onPress={() => router.push(`/(app)/product/${product.id}`)}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}
                   >
-                    <Image
-                      source={{ uri: item.thumbnail }}
-                      style={{ width: 76, height: 76, borderRadius: 10, backgroundColor: '#F1F3F4' }}
-                      resizeMode="cover"
-                    />
-                  </TouchableOpacity>
-                  <View style={{ flex: 1, marginLeft: 12 }}>
-                    <Text
-                      numberOfLines={2}
-                      style={{ fontSize: 14, fontWeight: '700', color: theme.colors.onSurface }}
-                    >
-                      {item.title}
-                    </Text>
-                    <Text
-                      style={{
-                        fontSize: 15,
-                        fontWeight: '700',
-                        color: theme.colors.primary,
-                        marginTop: 4,
-                      }}
-                    >
-                      ${unitDiscounted.toFixed(2)}
-                    </Text>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        marginTop: 6,
-                      }}
-                    >
-                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <IconButton
-                          icon="minus"
-                          size={16}
-                          mode="outlined"
-                          onPress={() => updateQuantity(item.productId, item.quantity - 1)}
-                        />
-                        <Text
-                          style={{
-                            fontWeight: '700',
-                            marginHorizontal: 8,
-                            color: theme.colors.onSurface,
-                          }}
-                        >
-                          {item.quantity}
+                    <Image source={{ uri: product.thumbnail }} style={styles.thumb} />
+                    <View style={{ flex: 1 }}>
+                      <Text variant="titleSmall" numberOfLines={2} style={{ fontWeight: '700' }}>
+                        {product.title}
+                      </Text>
+                      <Text
+                        variant="titleMedium"
+                        style={{ color: theme.colors.primary, fontWeight: '900', marginTop: 4 }}
+                      >
+                        ${(unitPrice * (entry.quantity || 1)).toFixed(2)}
+                      </Text>
+                      {!isChecked && (
+                        <Text style={{ fontSize: 11, color: theme.colors.onSurfaceVariant, marginTop: 2 }}>
+                          Saved for next checkout
                         </Text>
-                        <IconButton
-                          icon="plus"
-                          size={16}
-                          mode="outlined"
-                          disabled={item.quantity >= item.stock}
-                          onPress={() => updateQuantity(item.productId, item.quantity + 1)}
-                        />
-                      </View>
-                      <IconButton
-                        icon="trash-can-outline"
-                        iconColor={theme.colors.error}
-                        size={20}
-                        onPress={() => removeFromCart(item.productId)}
-                      />
+                      )}
+                    </View>
+                  </TouchableOpacity>
+
+                  {/* Quantity Stepper & Delete */}
+                  <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                    <IconButton
+                      icon="delete-outline"
+                      size={18}
+                      style={{ margin: 0 }}
+                      onPress={() => removeFromCart(product.id)}
+                    />
+                    <View style={[styles.qtyBox, { backgroundColor: theme.colors.surfaceVariant }]}>
+                      <TouchableOpacity
+                        onPress={() =>
+                          entry.quantity > 1
+                            ? updateQuantity(product.id, entry.quantity - 1)
+                            : removeFromCart(product.id)
+                        }
+                        style={styles.qtyBtn}
+                      >
+                        <Text style={{ fontWeight: '900', fontSize: 15 }}>−</Text>
+                      </TouchableOpacity>
+                      <Text style={{ fontWeight: '800', paddingHorizontal: 8 }}>
+                        {entry.quantity}
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() => updateQuantity(product.id, entry.quantity + 1)}
+                        style={styles.qtyBtn}
+                      >
+                        <Text style={{ fontWeight: '900', fontSize: 15 }}>+</Text>
+                      </TouchableOpacity>
                     </View>
                   </View>
-                </View>
-              </Card>
-            );
-          })}
+                </Surface>
+              );
+            })}
+          </View>
 
-          {/* Promo Code Card */}
-          <Card
-            style={{
-              marginTop: 4,
-              marginBottom: 14,
-              backgroundColor: theme.colors.surface,
-              borderRadius: 12,
-              padding: 14,
-            }}
+          {/* Right Column: Selected Items Checkout Summary */}
+          <Surface
+            elevation={1}
+            style={[
+              styles.summaryCard,
+              {
+                flex: isWide ? 1 : undefined,
+                backgroundColor: theme.colors.surface,
+              },
+            ]}
           >
-            <Text style={{ fontSize: 15, fontWeight: '700', color: theme.colors.onSurface }}>
-              Promo Code
+            <Text variant="titleMedium" style={{ fontWeight: '900' }}>
+              Selected Order Summary
             </Text>
-            <Text style={{ fontSize: 12, color: theme.colors.onSurfaceVariant, marginBottom: 8 }}>
-              Try: WELCOME10, GROUP7, or SAVE20
-            </Text>
-            {coupon ? (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <Chip icon="ticket-percent" onClose={removeCoupon}>
-                  {`${coupon.code} (-${coupon.discountPercent}%)`}
-                </Chip>
-              </View>
-            ) : (
-              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                <PaperTextInput
-                  mode="outlined"
-                  placeholder="Enter voucher code"
-                  value={couponInput}
-                  onChangeText={setCouponInput}
-                  autoCapitalize="characters"
-                  style={{ flex: 1, height: 44 }}
-                />
-                <Button mode="contained-tonal" onPress={handleApplyCoupon}>
-                  Apply
-                </Button>
-              </View>
-            )}
-            {couponFeedback ? (
-              <Text
-                style={{
-                  marginTop: 6,
-                  fontSize: 12,
-                  color: couponFeedback.ok ? theme.colors.tertiary : theme.colors.error,
-                }}
-              >
-                {couponFeedback.text}
-              </Text>
-            ) : null}
-          </Card>
-
-          {/* Order Summary Card */}
-          <Card
-            style={{
-              backgroundColor: theme.colors.surface,
-              borderRadius: 12,
-              padding: 16,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 16,
-                fontWeight: '700',
-                color: theme.colors.onSurface,
-                marginBottom: 10,
-              }}
-            >
-              Order Summary
+            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, marginTop: 2 }}>
+              Checking out {selectedCount} {selectedCount === 1 ? 'item' : 'items'} •{' '}
+              {items.length - selectedIds.length} remaining in bag
             </Text>
 
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-              <Text style={{ color: theme.colors.onSurfaceVariant }}>Subtotal</Text>
-              <Text style={{ color: theme.colors.onSurface }}>${totals.subtotal.toFixed(2)}</Text>
-            </View>
-
-            {totals.productDiscount > 0 && (
-              <View
-                style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}
-              >
-                <Text style={{ color: theme.colors.tertiary }}>Item Discounts</Text>
-                <Text style={{ color: theme.colors.tertiary }}>
-                  -${totals.productDiscount.toFixed(2)}
-                </Text>
-              </View>
-            )}
-
-            {totals.couponDiscount > 0 && (
-              <View
-                style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}
-              >
-                <Text style={{ color: theme.colors.tertiary }}>
-                  Promo ({coupon?.code})
-                </Text>
-                <Text style={{ color: theme.colors.tertiary }}>
-                  -${totals.couponDiscount.toFixed(2)}
-                </Text>
-              </View>
-            )}
-
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}>
-              <Text style={{ color: theme.colors.onSurfaceVariant }}>
-                Shipping {totals.shippingFee === 0 ? '(Free over $50)' : ''}
-              </Text>
-              <Text style={{ color: theme.colors.onSurface }}>
-                {totals.shippingFee === 0 ? 'FREE' : `$${totals.shippingFee.toFixed(2)}`}
-              </Text>
-            </View>
-
-            <Divider style={{ marginBottom: 10 }} />
-
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 16,
-              }}
-            >
-              <Text style={{ fontSize: 17, fontWeight: '700', color: theme.colors.onSurface }}>
-                Total
-              </Text>
-              <Text style={{ fontSize: 21, fontWeight: '800', color: theme.colors.primary }}>
-                ${totals.finalTotal.toFixed(2)}
-              </Text>
-            </View>
-
-            <Button
-              mode="contained"
-              icon="lock-check"
-              onPress={openCheckoutModal}
-              contentStyle={{ paddingVertical: 6 }}
-            >
-              Instant Express Checkout →
-            </Button>
-          </Card>
-        </ScrollView>
-      )}
-
-      {/* Checkout Modal */}
-      <Portal>
-        <Modal
-          visible={checkoutVisible}
-          onDismiss={() => setCheckoutVisible(false)}
-          contentContainerStyle={{
-            backgroundColor: theme.colors.surface,
-            margin: 20,
-            padding: 20,
-            borderRadius: 16,
-          }}
-        >
-          <Text style={{ fontSize: 19, fontWeight: '700', marginBottom: 12 }}>
-            Confirm Order Details
-          </Text>
-          <PaperTextInput
-            mode="outlined"
-            label="Recipient Full Name"
-            value={recipientName}
-            onChangeText={setRecipientName}
-            style={{ marginBottom: 10 }}
-          />
-          <PaperTextInput
-            mode="outlined"
-            label="Delivery Address"
-            value={shippingAddress}
-            onChangeText={setShippingAddress}
-            multiline
-            numberOfLines={2}
-            style={{ marginBottom: 12 }}
-          />
-          <Text style={{ fontSize: 13, fontWeight: '600', marginBottom: 8 }}>Payment Method</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-            {['Cash on Delivery', 'GCash / E-Wallet', 'Credit / Debit Card'].map((method) => (
+            {/* Delivery Speed Toggle */}
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
               <Chip
-                key={method}
-                selected={paymentMethod === method}
-                onPress={() => setPaymentMethod(method)}
+                selected={deliveryMode === 'standard'}
+                icon="truck-outline"
+                onPress={() => setDeliveryMode('standard')}
+                style={{ flex: 1 }}
               >
-                {method}
+                Standard
               </Chip>
-            ))}
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              marginBottom: 16,
-            }}
-          >
-            <Text style={{ fontWeight: '700' }}>Amount Payable:</Text>
-            <Text style={{ fontWeight: '800', color: theme.colors.primary, fontSize: 17 }}>
-              ${totals.finalTotal.toFixed(2)}
-            </Text>
-          </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
-            <Button onPress={() => setCheckoutVisible(false)} disabled={isCheckingOut}>
-              Cancel
-            </Button>
+              <Chip
+                selected={deliveryMode === 'express'}
+                icon="lightning-bolt"
+                onPress={() => setDeliveryMode('express')}
+                style={{ flex: 1 }}
+              >
+                Express (+$9.99)
+              </Chip>
+            </View>
+
+            {/* Promo Input */}
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 14, alignItems: 'center' }}>
+              <TextInput
+                mode="outlined"
+                dense
+                placeholder="Promo code"
+                value={promoInput}
+                onChangeText={setPromoInput}
+                style={{ flex: 1 }}
+              />
+              <Button mode="contained-tonal" onPress={() => handleApplyPromo(promoInput)}>
+                Apply
+              </Button>
+            </View>
+
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+              {QUICK_PROMOS.map((code) => (
+                <Chip
+                  key={code}
+                  compact
+                  selected={appliedCode === code}
+                  onPress={() => handleApplyPromo(code)}
+                >
+                  {code}
+                </Chip>
+              ))}
+            </View>
+
+            <Divider style={{ marginVertical: 14 }} />
+
+            <View style={styles.priceRow}>
+              <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                Selected Subtotal ({selectedCount} items)
+              </Text>
+              <Text variant="bodyMedium" style={{ fontWeight: '700' }}>
+                ${selectedSubtotal.toFixed(2)}
+              </Text>
+            </View>
+
+            {discountAmount > 0 && (
+              <View style={styles.priceRow}>
+                <Text variant="bodyMedium" style={{ color: theme.colors.primary }}>
+                  Voucher ({appliedCode})
+                </Text>
+                <Text variant="bodyMedium" style={{ color: theme.colors.primary, fontWeight: '800' }}>
+                  -${discountAmount.toFixed(2)}
+                </Text>
+              </View>
+            )}
+
+            <View style={styles.priceRow}>
+              <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                Shipping
+              </Text>
+              <Text variant="bodyMedium" style={{ fontWeight: '700' }}>
+                {shippingFee === 0 ? 'FREE' : `$${shippingFee.toFixed(2)}`}
+              </Text>
+            </View>
+
+            <Divider style={{ marginVertical: 10 }} />
+
+            <View style={styles.priceRow}>
+              <Text variant="titleMedium" style={{ fontWeight: '900' }}>
+                Checkout Total
+              </Text>
+              <Text variant="headlineSmall" style={{ fontWeight: '900', color: theme.colors.primary }}>
+                ${finalSelectedTotal.toFixed(2)}
+              </Text>
+            </View>
+
             <Button
               mode="contained"
-              loading={isCheckingOut}
-              disabled={isCheckingOut}
-              onPress={handlePlaceOrder}
+              icon="arrow-right"
+              contentStyle={{ flexDirection: 'row-reverse', paddingVertical: 6 }}
+              style={{ marginTop: 14, borderRadius: 14 }}
+              disabled={selectedIds.length === 0}
+              onPress={handleProceedCheckout}
             >
-              Place Order
+              {selectedIds.length === 0
+                ? 'Select Items to Checkout'
+                : `Checkout Selected (${selectedIds.length})`}
             </Button>
-          </View>
-        </Modal>
+          </Surface>
+        </View>
+      </ScrollView>
 
-        {/* Order Confirmation Modal */}
-        <Modal
-          visible={confirmedOrderId !== null}
-          onDismiss={() => setConfirmedOrderId(null)}
-          contentContainerStyle={{
-            backgroundColor: theme.colors.surface,
-            margin: 24,
-            padding: 24,
-            borderRadius: 16,
-            alignItems: 'center',
-          }}
-        >
-          <MaterialCommunityIcons name="check-circle" size={64} color="#2E7D32" />
-          <Text style={{ fontSize: 20, fontWeight: '800', marginTop: 12 }}>
-            Order Placed Successfully!
-          </Text>
-          <Text style={{ fontSize: 14, color: theme.colors.onSurfaceVariant, marginTop: 6 }}>
-            Order Reference: #{confirmedOrderId}
-          </Text>
-          <Text style={{ fontSize: 15, fontWeight: '700', marginTop: 4, marginBottom: 18 }}>
-            Total Paid: ${confirmedTotal.toFixed(2)}
-          </Text>
-          <Button
-            mode="contained"
-            onPress={() => {
-              setConfirmedOrderId(null);
-              router.push('/(app)/(tabs)/profile');
-            }}
-            style={{ width: '100%', marginBottom: 8 }}
-          >
-            View Order History
-          </Button>
-          <Button
-            mode="text"
-            onPress={() => {
-              setConfirmedOrderId(null);
-              router.push('/(app)/(tabs)/home');
-            }}
-          >
-            Continue Shopping
-          </Button>
-        </Modal>
-      </Portal>
+      <Snackbar
+        visible={!!snackbarMsg}
+        onDismiss={() => setSnackbarMsg('')}
+        duration={2000}
+        wrapperStyle={{ bottom: 86, zIndex: 90 }}
+      >
+        {snackbarMsg}
+      </Snackbar>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  emptyOrb: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  selectAllBar: {
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  itemCard: {
+    borderRadius: 18,
+    padding: 12,
+    borderWidth: 1.5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  thumb: {
+    width: 64,
+    height: 64,
+    borderRadius: 12,
+    backgroundColor: '#F1F5F9',
+  },
+  qtyBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 10,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+  },
+  qtyBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  summaryCard: {
+    borderRadius: 20,
+    padding: 18,
+    alignSelf: 'flex-start',
+    width: '100%',
+  },
+  priceRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginVertical: 3,
+  },
+});
