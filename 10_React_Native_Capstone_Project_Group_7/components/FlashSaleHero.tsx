@@ -1,30 +1,35 @@
-import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
-import { Surface, Text, Button, useTheme, Icon } from 'react-native-paper';
-import { useRouter } from 'expo-router';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet } from 'react-native';
+import { Text, Button, Surface, Icon } from 'react-native-paper';
 import { useCart } from '@/context/CartContext';
-import { MysteryDealModal } from './MysteryDealModal';
 import { SmartBundleModal } from './SmartBundleModal';
+import { MysteryDealModal } from './MysteryDealModal';
 
 interface Props {
-  onClaimVoucher?: (code: string) => void;
+  onClaimVoucher?: (msg: string) => void;
 }
 
+const VOUCHERS = [
+  { code: 'WELCOME10', title: '10% OFF', subtitle: 'Any Order • No Minimum' },
+  { code: 'GROUP7', title: '15% OFF', subtitle: 'VIP Pass • Instant Savings' },
+  { code: 'SAVE20', title: '$20 OFF', subtitle: 'Orders $100 & Above' },
+];
+
 export function FlashSaleHero({ onClaimVoucher }: Props) {
-  const theme = useTheme();
-  const router = useRouter();
   const cart = useCart() as any;
-  const applyPromoSafe = (code: string) => cart.applyCoupon?.(code);
-  const [secondsLeft, setSecondsLeft] = useState(2 * 3600 + 48 * 60 + 35);
+  const applyPromoSafe = (code: string) =>
+    (cart.applyPromoCode || cart.applyPromo || cart.setPromoCode || (() => {}))(code);
+
+  const [secondsLeft, setSecondsLeft] = useState(10080);
   const [claimedCode, setClaimedCode] = useState<string | null>(null);
-  const [mysteryOpen, setMysteryOpen] = useState(false);
   const [bundleOpen, setBundleOpen] = useState(false);
+  const [mysteryOpen, setMysteryOpen] = useState(false);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 2 * 3600));
+    const interval = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 10080));
     }, 1000);
-    return () => clearInterval(timer);
+    return () => clearInterval(interval);
   }, []);
 
   const hrs = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
@@ -32,133 +37,81 @@ export function FlashSaleHero({ onClaimVoucher }: Props) {
   const secs = String(secondsLeft % 60).padStart(2, '0');
 
   const handleClaim = (code: string) => {
-    setClaimedCode(code);
     applyPromoSafe(code);
-    onClaimVoucher?.(code);
+    setClaimedCode(code);
+    onClaimVoucher?.(`Voucher ${code} applied to your bag!`);
   };
 
   return (
-    <View style={styles.wrapper}>
-      {/* Multi-Layered Midnight-to-Coral Glassmorphic Hero */}
-      <View style={styles.heroCanvas}>
-        {/* Decorative Ambient Glow Circles */}
-        <View style={styles.glowOrbTopRight} />
-        <View style={styles.glowOrbBottomLeft} />
-
-        <View style={styles.heroContent}>
-          <View style={styles.badgeRow}>
-            <View style={styles.hotPill}>
-              <Icon source="lightning-bolt" size={14} color="#14132B" />
-              <Text style={styles.hotPillText}>PAYDAY MEGA DROP</Text>
-            </View>
-            <View style={styles.timerBox}>
-              <Text style={styles.timerText}>
-                ⏱ {hrs}:{mins}:{secs}
-              </Text>
-            </View>
-            <Pressable style={styles.mysteryPill} onPress={() => setBundleOpen(true)}>
-              <Icon source="auto-fix" size={14} color="#FFFFFF" />
-              <Text style={[styles.mysteryPillText, { color: '#FFFFFF' }]}>AI Bundle Builder →</Text>
-            </Pressable>
-            <Pressable style={styles.mysteryPill} onPress={() => setMysteryOpen(true)}>
-              <Icon source="gift" size={14} color="#FFD54F" />
-              <Text style={styles.mysteryPillText}>Open Mystery Box →</Text>
-            </Pressable>
+    <View style={{ paddingHorizontal: 18 }}>
+      <Surface elevation={1} style={styles.heroCard}>
+        {/* Top Row: Drop Badge & Countdown */}
+        <View style={styles.topRow}>
+          <View style={styles.dropPill}>
+            <Icon source="lightning-bolt" size={14} color="#3B7A75" />
+            <Text style={styles.dropText}>TODAY’S CURATED DROP</Text>
           </View>
-
-          <Text variant="titleLarge" style={styles.headline}>
-            Curated Deals. Instant Savings. Zero Regrets.
-          </Text>
-          <Text variant="bodyMedium" style={styles.subheadline}>
-            Grab limited-edition flash drops, compare specs side-by-side, and track your spending live with Smart Budget Guard.
-          </Text>
-
-          {/* Translucent Glass Voucher Strip */}
-          <View style={styles.voucherRow}>
-            {[
-              { code: 'WELCOME10', desc: '10% OFF • Any Order' },
-              { code: 'GROUP7', desc: '15% OFF • VIP Pass' },
-              { code: 'SAVE20', desc: '$20 OFF • Min. $100' },
-            ].map((v) => {
-              const isClaimed = claimedCode === v.code;
-              return (
-                <View key={v.code} style={styles.glassVoucher}>
-                  <View>
-                    <Text style={styles.voucherCode}>{v.code}</Text>
-                    <Text style={styles.voucherDesc}>{v.desc}</Text>
-                  </View>
-                  <Button
-                    mode="contained"
-                    compact
-                    buttonColor={isClaimed ? '#10B981' : '#3B7A75'}
-                    textColor="#FFFFFF"
-                    onPress={() => handleClaim(v.code)}
-                  >
-                    {isClaimed ? 'Active ✓' : 'Claim'}
-                  </Button>
-                </View>
-              );
-            })}
+          <View style={styles.timerPill}>
+            <Icon source="clock-outline" size={14} color="#7A3E24" />
+            <Text style={styles.timerText}>{`${hrs}:${mins}:${secs}`}</Text>
           </View>
         </View>
-      </View>
 
-      {/* Bento Merchandising Spotlight Cards (Quick-Jump Discovery) */}
-      <View style={styles.bentoRow}>
-        <Surface
-          elevation={1}
-          style={[styles.bentoCard, { backgroundColor: theme.colors.surface, borderLeftColor: '#3B7A75' }]}
-        >
-          <Pressable style={styles.bentoInner} onPress={() => router.push('/(app)/(tabs)/search?q=phone')}>
-            <View style={[styles.bentoIconWrap, { backgroundColor: '#E2F1EF' }]}>
-              <Icon source="fire" size={22} color="#3B7A75" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text variant="titleSmall" style={{ fontWeight: '800' }}>Trending Tech</Text>
-              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Flagship phones & accessories
-              </Text>
-            </View>
-            <Icon source="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />
-          </Pressable>
-        </Surface>
+        <Text variant="headlineSmall" style={styles.headline}>
+          Fresh Finds. Soft Prices. Zero Clutter.
+        </Text>
+        <Text variant="bodyMedium" style={styles.subhead}>
+          Claim a one-tap voucher below or build an instant AI bundle with extra savings.
+        </Text>
 
-        <Surface
-          elevation={1}
-          style={[styles.bentoCard, { backgroundColor: theme.colors.surface, borderLeftColor: '#FF8F00' }]}
-        >
-          <Pressable style={styles.bentoInner} onPress={() => router.push('/(app)/(tabs)/search?q=beauty')}>
-            <View style={[styles.bentoIconWrap, { backgroundColor: '#FFF0D6' }]}>
-              <Icon source="star-shooting" size={22} color="#FF8F00" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text variant="titleSmall" style={{ fontWeight: '800' }}>4.5★ Best Sellers</Text>
-              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Top-rated skincare & lifestyle
-              </Text>
-            </View>
-            <Icon source="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />
-          </Pressable>
-        </Surface>
+        {/* Interactive Feature Buttons */}
+        <View style={styles.featureRow}>
+          <Button
+            mode="contained"
+            icon="auto-fix"
+            buttonColor="#3B7A75"
+            onPress={() => setBundleOpen(true)}
+            style={{ flex: 1 }}
+          >
+            AI Bundle
+          </Button>
+          <Button
+            mode="contained-tonal"
+            icon="gift-outline"
+            buttonColor="#FCECE4"
+            textColor="#7A3E24"
+            onPress={() => setMysteryOpen(true)}
+            style={{ flex: 1 }}
+          >
+            Mystery Box
+          </Button>
+        </View>
 
-        <Surface
-          elevation={1}
-          style={[styles.bentoCard, { backgroundColor: theme.colors.surface, borderLeftColor: '#10B981' }]}
-        >
-          <Pressable style={styles.bentoInner} onPress={() => setMysteryOpen(true)}>
-            <View style={[styles.bentoIconWrap, { backgroundColor: '#D1FAE5' }]}>
-              <Icon source="gift-outline" size={22} color="#059669" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text variant="titleSmall" style={{ fontWeight: '800' }}>Mystery Deal Box</Text>
-              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Win up to 25% OFF instantly
-              </Text>
-            </View>
-            <Icon source="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />
-          </Pressable>
-        </Surface>
-      </View>
+        {/* Clean Voucher Cards */}
+        <View style={styles.voucherList}>
+          {VOUCHERS.map((v) => {
+            const isClaimed = claimedCode === v.code;
+            return (
+              <View key={v.code} style={styles.voucherRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.voucherCode}>
+                    {v.code} • <Text style={{ color: '#3B7A75' }}>{v.title}</Text>
+                  </Text>
+                  <Text style={styles.voucherSub}>{v.subtitle}</Text>
+                </View>
+                <Button
+                  mode={isClaimed ? 'outlined' : 'contained'}
+                  compact
+                  buttonColor={isClaimed ? undefined : '#3B7A75'}
+                  onPress={() => handleClaim(v.code)}
+                >
+                  {isClaimed ? 'Applied' : 'Claim'}
+                </Button>
+              </View>
+            );
+          })}
+        </View>
+      </Surface>
 
       <SmartBundleModal
         visible={bundleOpen}
@@ -168,160 +121,92 @@ export function FlashSaleHero({ onClaimVoucher }: Props) {
       <MysteryDealModal
         visible={mysteryOpen}
         onDismiss={() => setMysteryOpen(false)}
-        onRewardClaimed={(code, title) => onClaimVoucher?.(`${title} (${code})`)}
+        onPrizeWon={(msg) => onClaimVoucher?.(msg)}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-  },
-  heroCanvas: {
-    borderRadius: 24,
-    backgroundColor: '#3B7A75',
-    overflow: 'hidden',
-    position: 'relative',
+  heroCard: {
+    backgroundColor: '#EBF4F2',
+    borderRadius: 22,
+    padding: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
+    borderColor: '#CFE3DF',
+    gap: 12,
   },
-  glowOrbTopRight: {
-    position: 'absolute',
-    top: -60,
-    right: -40,
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: 'rgba(238, 77, 45, 0.42)',
-  },
-  glowOrbBottomLeft: {
-    position: 'absolute',
-    bottom: -80,
-    left: -40,
-    width: 240,
-    height: 240,
-    borderRadius: 120,
-    backgroundColor: 'rgba(255, 143, 0, 0.25)',
-  },
-  heroContent: {
-    padding: 22,
-  },
-  badgeRow: {
+  topRow: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     flexWrap: 'wrap',
-    alignItems: 'center',
     gap: 8,
-    marginBottom: 10,
   },
-  hotPill: {
+  dropPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFD54F',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
     gap: 4,
-  },
-  hotPillText: {
-    color: '#14132B',
-    fontWeight: '900',
-    fontSize: 11,
-    letterSpacing: 0.5,
-  },
-  timerBox: {
-    backgroundColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  dropText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#1F4744',
+  },
+  timerPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FCECE4',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
   },
   timerText: {
-    color: '#FFFFFF',
-    fontWeight: '800',
     fontSize: 12,
-  },
-  mysteryPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(238, 77, 45, 0.35)',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#FFD54F',
-    gap: 6,
-  },
-  mysteryPillText: {
-    color: '#FFD54F',
     fontWeight: '800',
-    fontSize: 12,
+    color: '#7A3E24',
   },
   headline: {
-    color: '#FFFFFF',
     fontWeight: '900',
-    marginBottom: 6,
+    color: '#1E293B',
   },
-  subheadline: {
-    color: 'rgba(255,255,255,0.84)',
-    marginBottom: 16,
-    maxWidth: 680,
+  subhead: {
+    color: '#475569',
+    lineHeight: 20,
   },
-  voucherRow: {
+  featureRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 10,
   },
-  glassVoucher: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+  voucherList: {
+    gap: 8,
+    marginTop: 2,
+  },
+  voucherRow: {
+    backgroundColor: '#FFFFFF',
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    gap: 12,
-    minWidth: '100%',
-    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    borderWidth: 1,
+    borderColor: '#DCEAE7',
   },
   voucherCode: {
-    color: '#FFD54F',
-    fontWeight: '900',
     fontSize: 13,
-    letterSpacing: 0.5,
+    fontWeight: '900',
+    color: '#1E293B',
   },
-  voucherDesc: {
-    color: '#FFFFFF',
+  voucherSub: {
     fontSize: 11,
-    fontWeight: '600',
-  },
-  bentoRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginTop: 12,
-  },
-  bentoCard: {
-    flex: 1,
-    minWidth: 230,
-    borderRadius: 14,
-    borderLeftWidth: 4,
-  },
-  bentoInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    gap: 10,
-  },
-  bentoIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+    color: '#64748B',
+    marginTop: 1,
   },
 });

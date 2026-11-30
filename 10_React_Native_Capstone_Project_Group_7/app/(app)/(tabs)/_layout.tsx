@@ -1,14 +1,23 @@
 import React, { useState } from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
-import { Tabs, useRouter } from 'expo-router';
-import { Text, useTheme, Icon, Badge } from 'react-native-paper';
+import { Tabs, useRouter, usePathname } from 'expo-router';
+import { Text, useTheme, Icon, Surface } from 'react-native-paper';
 import { useCart } from '@/context/CartContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { WishlistModal } from '@/components/WishlistModal';
 
+const DOCK_TABS = [
+  { name: 'home', label: 'Shop', icon: 'storefront', path: '/(app)/(tabs)/home' },
+  { name: 'categories', label: 'Explore', icon: 'view-grid', path: '/(app)/(tabs)/categories' },
+  { name: 'search', label: 'Search', icon: 'magnify', path: '/(app)/(tabs)/search' },
+  { name: 'cart', label: 'Bag', icon: 'shopping', path: '/(app)/(tabs)/cart' },
+  { name: 'profile', label: 'Account', icon: 'account-circle', path: '/(app)/(tabs)/profile' },
+] as const;
+
 export default function AppTabsLayout() {
   const theme = useTheme();
   const router = useRouter();
+  const pathname = usePathname();
   const { totals } = useCart();
   const mkt = useMarketplace() as any;
 
@@ -30,164 +39,91 @@ export default function AppTabsLayout() {
   );
 
   const freeShipGoal = 75;
-  const remainingForFreeShip = Math.max(0, freeShipGoal - cartTotal);
-  const progressPct = Math.min(100, Math.round((cartTotal / freeShipGoal) * 100));
+  const remaining = Math.max(0, freeShipGoal - cartTotal);
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      {/* Clean, Airy Top Brand & Perks Header */}
-      <View
-        style={[
-          styles.topHeader,
-          {
-            backgroundColor: theme.colors.surface,
-            borderBottomColor: theme.colors.outlineVariant,
-          },
-        ]}
-      >
-        <View style={styles.headerInner}>
-          <Pressable
-            style={styles.brandRow}
-            onPress={() => router.push('/(app)/(tabs)/home')}
-          >
-            <View style={[styles.logoBox, { backgroundColor: theme.colors.primary }]}>
-              <Icon source="shopping" size={18} color="#FFFFFF" />
+    <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
+      {/* Minimalist Light Brand Strip + Free Shipping Indicator */}
+      <View style={styles.brandHeader}>
+        <View style={styles.brandInner}>
+          <Pressable style={styles.brandLeft} onPress={() => router.push('/(app)/(tabs)/home')}>
+            <View style={styles.logoDot}>
+              <Icon source="leaf" size={16} color="#FFFFFF" />
             </View>
-            <View>
-              <Text variant="titleMedium" style={{ fontWeight: '900', color: theme.colors.onSurface, lineHeight: 20 }}>
-                Aether<Text style={{ color: theme.colors.primary }}>Shop</Text>
-              </Text>
-              <Text style={{ fontSize: 11, color: theme.colors.onSurfaceVariant }}>
-                Curated Everyday Marketplace
-              </Text>
-            </View>
+            <Text variant="titleMedium" style={{ fontWeight: '900', color: '#1E293B' }}>
+              Aether<Text style={{ color: '#3B7A75' }}>Shop</Text>
+            </Text>
           </Pressable>
 
-          <View style={styles.headerActions}>
-            <Pressable
-              onPress={() => setWishlistOpen(true)}
-              style={[
-                styles.actionPill,
-                { backgroundColor: theme.colors.secondaryContainer },
-              ]}
-            >
-              <Icon source="heart" size={17} color={theme.colors.secondary} />
-              <Text style={{ fontSize: 13, fontWeight: '800', color: theme.colors.onSecondaryContainer }}>
-                Saved ({wishlist.length})
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Interactive Free Shipping Unlock Bar */}
-        <View style={[styles.shipBanner, { backgroundColor: theme.colors.primaryContainer }]}>
-          <View style={styles.shipTextRow}>
-            <Icon
-              source={remainingForFreeShip === 0 ? 'check-decagram' : 'truck-fast-outline'}
-              size={15}
-              color={theme.colors.primary}
-            />
-            <Text style={{ fontSize: 12, fontWeight: '700', color: theme.colors.onPrimaryContainer }}>
-              {remainingForFreeShip === 0
-                ? '🎉 You unlocked FREE Express Shipping!'
-                : `Add $${remainingForFreeShip.toFixed(0)} more to unlock FREE Express Shipping`}
+          <View style={styles.shipPill}>
+            <Icon source="truck-fast-outline" size={14} color="#3B7A75" />
+            <Text style={{ fontSize: 11, fontWeight: '700', color: '#1F4744' }}>
+              {remaining === 0 ? 'Free Shipping Unlocked!' : `$${remaining.toFixed(0)} to Free Ship`}
             </Text>
           </View>
-          <View style={styles.shipTrack}>
-            <View
-              style={[
-                styles.shipFill,
-                { width: `${progressPct}%`, backgroundColor: theme.colors.primary },
-              ]}
-            />
-          </View>
+
+          <Pressable onPress={() => setWishlistOpen(true)} style={styles.wishPill}>
+            <Icon source="heart" size={15} color="#D9825B" />
+            <Text style={{ fontSize: 12, fontWeight: '800', color: '#7A3E24' }}>
+              {wishlist.length}
+            </Text>
+          </Pressable>
         </View>
       </View>
 
-      {/* Main Screen Area */}
+      {/* Main Content */}
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: theme.colors.primary,
-          tabBarInactiveTintColor: theme.colors.onSurfaceVariant,
-          tabBarLabelStyle: {
-            fontSize: 12,
-            fontWeight: '700',
-            marginTop: 2,
-          },
-          tabBarStyle: {
-            backgroundColor: theme.colors.surface,
-            borderTopColor: theme.colors.outlineVariant,
-            borderTopWidth: 1,
-            height: 68,
-            paddingTop: 8,
-            paddingBottom: 10,
-          },
+          tabBarStyle: { display: 'none' },
         }}
       >
-        <Tabs.Screen
-          name="home"
-          options={{
-            title: 'Shop',
-            tabBarIcon: ({ color, focused }) => (
-              <Icon source={focused ? 'storefront' : 'storefront-outline'} size={24} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="categories"
-          options={{
-            title: 'Explore',
-            tabBarIcon: ({ color, focused }) => (
-              <Icon source={focused ? 'view-grid' : 'view-grid-outline'} size={24} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="search"
-          options={{
-            title: 'Search',
-            tabBarIcon: ({ color }) => (
-              <Icon source="magnify" size={25} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="cart"
-          options={{
-            title: 'Bag',
-            tabBarIcon: ({ color, focused }) => (
-              <View>
-                <Icon source={focused ? 'shopping' : 'shopping-outline'} size={24} color={color} />
-                {cartQty > 0 && (
-                  <Badge
-                    size={16}
-                    style={{
-                      position: 'absolute',
-                      top: -4,
-                      right: -10,
-                      backgroundColor: theme.colors.secondary,
-                      color: '#FFFFFF',
-                      fontWeight: '800',
-                    }}
-                  >
-                    {cartQty}
-                  </Badge>
-                )}
-              </View>
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="profile"
-          options={{
-            title: 'Account',
-            tabBarIcon: ({ color, focused }) => (
-              <Icon source={focused ? 'account-circle' : 'account-circle-outline'} size={24} color={color} />
-            ),
-          }}
-        />
+        <Tabs.Screen name="home" />
+        <Tabs.Screen name="categories" />
+        <Tabs.Screen name="search" />
+        <Tabs.Screen name="cart" />
+        <Tabs.Screen name="profile" />
       </Tabs>
+
+      {/* Modern Floating Pill Dock Navbar */}
+      <View style={styles.dockWrapper} pointerEvents="box-none">
+        <Surface elevation={4} style={styles.floatingDock}>
+          {DOCK_TABS.map((tab) => {
+            const active = pathname.includes(`/${tab.name}`);
+            return (
+              <Pressable
+                key={tab.name}
+                onPress={() => router.push(tab.path as any)}
+                style={[
+                  styles.dockItem,
+                  active && styles.dockItemActive,
+                ]}
+              >
+                <View style={{ position: 'relative' }}>
+                  <Icon
+                    source={tab.icon}
+                    size={21}
+                    color={active ? '#FFFFFF' : '#64748B'}
+                  />
+                  {tab.name === 'cart' && cartQty > 0 && !active && (
+                    <View style={styles.dotBadge}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 9, fontWeight: '900' }}>
+                        {cartQty}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+
+                {active && (
+                  <Text style={styles.dockActiveText}>
+                    {tab.name === 'cart' && cartQty > 0 ? `${tab.label} (${cartQty})` : tab.label}
+                  </Text>
+                )}
+              </Pressable>
+            );
+          })}
+        </Surface>
+      </View>
 
       <WishlistModal visible={wishlistOpen} onDismiss={() => setWishlistOpen(false)} />
     </View>
@@ -195,69 +131,99 @@ export default function AppTabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  topHeader: {
+  brandHeader: {
+    backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    paddingTop: 10,
+    borderBottomColor: '#E2E8F0',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
   },
-  headerInner: {
+  brandInner: {
     maxWidth: 1280,
     width: '100%',
     alignSelf: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
   },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  logoBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerActions: {
+  brandLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  actionPill: {
+  logoDot: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: '#3B7A75',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shipPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    gap: 5,
+    backgroundColor: '#E2F1EF',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 999,
   },
-  shipBanner: {
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-  },
-  shipTextRow: {
-    maxWidth: 1280,
-    width: '100%',
-    alignSelf: 'center',
+  wishPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FCECE4',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  dockWrapper: {
+    position: 'absolute',
+    bottom: 14,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 50,
+  },
+  floatingDock: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 999,
+    padding: 6,
     gap: 6,
-    marginBottom: 4,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
   },
-  shipTrack: {
-    maxWidth: 1280,
-    width: '100%',
-    alignSelf: 'center',
-    height: 4,
-    borderRadius: 4,
-    backgroundColor: 'rgba(59, 122, 117, 0.18)',
-    overflow: 'hidden',
+  dockItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    borderRadius: 999,
+    gap: 6,
   },
-  shipFill: {
-    height: '100%',
-    borderRadius: 4,
+  dockItemActive: {
+    backgroundColor: '#3B7A75',
+    paddingHorizontal: 16,
+  },
+  dockActiveText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  dotBadge: {
+    position: 'absolute',
+    top: -5,
+    right: -7,
+    minWidth: 15,
+    height: 15,
+    borderRadius: 8,
+    backgroundColor: '#D9825B',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
   },
 });

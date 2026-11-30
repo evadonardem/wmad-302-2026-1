@@ -1,4 +1,4 @@
-import { MD3LightTheme, MD3DarkTheme } from 'react-native-paper';
+import { MD3LightTheme } from 'react-native-paper';
 
 export const lightTheme = {
   ...MD3LightTheme,
@@ -13,7 +13,7 @@ export const lightTheme = {
     onSecondary: '#FFFFFF',
     secondaryContainer: '#FCECE4',
     onSecondaryContainer: '#7A3E24',
-    background: '#F7F9FB',
+    background: '#F8FAFC',
     onBackground: '#1E293B',
     surface: '#FFFFFF',
     onSurface: '#1E293B',
@@ -25,27 +25,4 @@ export const lightTheme = {
   },
 };
 
-export const darkTheme = {
-  ...MD3DarkTheme,
-  roundness: 16,
-  colors: {
-    ...MD3DarkTheme.colors,
-    primary: '#6BB3AD',
-    onPrimary: '#132E2C',
-    primaryContainer: '#234B48',
-    onPrimaryContainer: '#E2F1EF',
-    secondary: '#E89D7B',
-    onSecondary: '#3D1C0D',
-    secondaryContainer: '#5C2C17',
-    onSecondaryContainer: '#FCECE4',
-    background: '#1E252B',
-    onBackground: '#F1F5F9',
-    surface: '#273038',
-    onSurface: '#F1F5F9',
-    surfaceVariant: '#323D47',
-    onSurfaceVariant: '#94A3B8',
-    outline: '#475569',
-    outlineVariant: '#37434F',
-    error: '#F87171',
-  },
-};
+export const darkTheme = lightTheme;
