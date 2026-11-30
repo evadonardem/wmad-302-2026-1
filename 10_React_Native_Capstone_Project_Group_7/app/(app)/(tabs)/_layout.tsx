@@ -1,36 +1,25 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Tabs, useRouter, usePathname } from 'expo-router';
-import { Text, useTheme, Icon, Surface } from 'react-native-paper';
+import { Text, Icon, Surface } from 'react-native-paper';
 import { useCart } from '@/context/CartContext';
-import { useMarketplace } from '@/context/MarketplaceContext';
-import { WishlistModal } from '@/components/WishlistModal';
+import { toPHP } from '@/utils/currency';
 
 const DOCK_TABS = [
   { name: 'home', label: 'Shop', icon: 'storefront', path: '/(app)/(tabs)/home' },
-  { name: 'categories', label: 'Explore', icon: 'view-grid', path: '/(app)/(tabs)/categories' },
+  { name: 'categories', label: 'Lookbooks', icon: 'compass-outline', path: '/(app)/(tabs)/categories' },
   { name: 'search', label: 'Search', icon: 'magnify', path: '/(app)/(tabs)/search' },
   { name: 'cart', label: 'Bag', icon: 'shopping', path: '/(app)/(tabs)/cart' },
   { name: 'profile', label: 'Account', icon: 'account-circle', path: '/(app)/(tabs)/profile' },
 ] as const;
 
 export default function AppTabsLayout() {
-  const theme = useTheme();
   const router = useRouter();
   const pathname = usePathname();
   const { totals } = useCart();
-  const mkt = useMarketplace() as any;
-
-  const wishlist: number[] = Array.isArray(mkt.wishlist)
-    ? mkt.wishlist
-    : Array.isArray(mkt.wishlistIds)
-    ? mkt.wishlistIds
-    : [];
-
-  const [wishlistOpen, setWishlistOpen] = useState(false);
 
   const cartQty = Number((totals as any)?.totalQuantity ?? (totals as any)?.itemCount ?? 0);
-  const cartTotal = Number(
+  const cartTotalUSD = Number(
     (totals as any)?.total ??
       (totals as any)?.finalTotal ??
       (totals as any)?.grandTotal ??
@@ -38,12 +27,13 @@ export default function AppTabsLayout() {
       0
   );
 
-  const freeShipGoal = 75;
-  const remaining = Math.max(0, freeShipGoal - cartTotal);
+  const freeShipGoalPHP = 4200;
+  const currentPHP = toPHP(cartTotalUSD);
+  const remainingPHP = Math.max(0, freeShipGoalPHP - currentPHP);
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
-      {/* Minimalist Light Brand Strip + Free Shipping Indicator */}
+      {/* Clean Top Brand Header + Peso Free Shipping Tracker (No Wishlist button) */}
       <View style={styles.brandHeader}>
         <View style={styles.brandInner}>
           <Pressable style={styles.brandLeft} onPress={() => router.push('/(app)/(tabs)/home')}>
@@ -58,16 +48,11 @@ export default function AppTabsLayout() {
           <View style={styles.shipPill}>
             <Icon source="truck-fast-outline" size={14} color="#3B7A75" />
             <Text style={{ fontSize: 11, fontWeight: '700', color: '#1F4744' }}>
-              {remaining === 0 ? 'Free Shipping Unlocked!' : `$${remaining.toFixed(0)} to Free Ship`}
+              {remainingPHP === 0
+                ? 'Free Shipping Unlocked!'
+                : `₱${remainingPHP.toLocaleString('en-PH')} to Free Ship`}
             </Text>
           </View>
-
-          <Pressable onPress={() => setWishlistOpen(true)} style={styles.wishPill}>
-            <Icon source="heart" size={15} color="#D9825B" />
-            <Text style={{ fontSize: 12, fontWeight: '800', color: '#7A3E24' }}>
-              {wishlist.length}
-            </Text>
-          </Pressable>
         </View>
       </View>
 
@@ -85,7 +70,7 @@ export default function AppTabsLayout() {
         <Tabs.Screen name="profile" />
       </Tabs>
 
-      {/* Modern Floating Pill Dock Navbar */}
+      {/* Floating Pill Dock Navbar */}
       <View style={styles.dockWrapper} pointerEvents="box-none">
         <Surface elevation={4} style={styles.floatingDock}>
           {DOCK_TABS.map((tab) => {
@@ -94,17 +79,10 @@ export default function AppTabsLayout() {
               <Pressable
                 key={tab.name}
                 onPress={() => router.push(tab.path as any)}
-                style={[
-                  styles.dockItem,
-                  active && styles.dockItemActive,
-                ]}
+                style={[styles.dockItem, active && styles.dockItemActive]}
               >
                 <View style={{ position: 'relative' }}>
-                  <Icon
-                    source={tab.icon}
-                    size={21}
-                    color={active ? '#FFFFFF' : '#64748B'}
-                  />
+                  <Icon source={tab.icon} size={21} color={active ? '#FFFFFF' : '#64748B'} />
                   {tab.name === 'cart' && cartQty > 0 && !active && (
                     <View style={styles.dotBadge}>
                       <Text style={{ color: '#FFFFFF', fontSize: 9, fontWeight: '900' }}>
@@ -124,8 +102,6 @@ export default function AppTabsLayout() {
           })}
         </Surface>
       </View>
-
-      <WishlistModal visible={wishlistOpen} onDismiss={() => setWishlistOpen(false)} />
     </View>
   );
 }
@@ -136,7 +112,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
     paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
   },
   brandInner: {
     maxWidth: 1280,
@@ -165,17 +141,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: '#E2F1EF',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  wishPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#FCECE4',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: 999,
   },
   dockWrapper: {

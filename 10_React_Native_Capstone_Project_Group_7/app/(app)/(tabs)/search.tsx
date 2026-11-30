@@ -24,6 +24,7 @@ import { productApi } from '@/services/productApi';
 import { useCart } from '@/context/CartContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { Product } from '@/types/product';
+import { formatPHP } from '@/utils/currency';
 
 const SORT_OPTIONS = [
   { key: 'relevance', label: 'Best Match' },
@@ -34,9 +35,9 @@ const SORT_OPTIONS = [
 
 const PRICE_FILTERS = [
   { key: 'all', label: 'All Prices' },
-  { key: 'under25', label: 'Under $25' },
-  { key: '25to100', label: '$25 – $100' },
-  { key: 'over100', label: '$100+' },
+  { key: 'under25', label: 'Under ₱1,400' },
+  { key: '25to100', label: '₱1,400 – ₱5,600' },
+  { key: 'over100', label: '₱5,600+' },
 ] as const;
 
 export default function SearchScreen() {
@@ -349,16 +350,7 @@ export default function SearchScreen() {
                             {`-${Math.round(product.discountPercentage)}%`}
                           </Badge>
                         )}
-                        <TouchableOpacity
-                          onPress={() => toggleWishlist?.(product.id)}
-                          style={styles.heartBtn}
-                        >
-                          <Icon
-                            source={wishlisted ? 'heart' : 'heart-outline'}
-                            size={17}
-                            color={wishlisted ? theme.colors.secondary : '#64748B'}
-                          />
-                        </TouchableOpacity>
+                        
                       </View>
                       <View style={{ padding: 10 }}>
                         <Text variant="labelLarge" numberOfLines={2} style={{ minHeight: 36, fontWeight: '700' }}>
@@ -368,7 +360,7 @@ export default function SearchScreen() {
                           variant="titleMedium"
                           style={{ color: theme.colors.primary, fontWeight: '900', marginTop: 4 }}
                         >
-                          ${discounted.toFixed(2)}
+                          {formatPHP(discounted)}
                         </Text>
                       </View>
                     </TouchableOpacity>

@@ -12,7 +12,7 @@ interface Props {
 const VOUCHERS = [
   { code: 'WELCOME10', title: '10% OFF', subtitle: 'Any Order • No Minimum' },
   { code: 'GROUP7', title: '15% OFF', subtitle: 'VIP Pass • Instant Savings' },
-  { code: 'SAVE20', title: '$20 OFF', subtitle: 'Orders $100 & Above' },
+  { code: 'SAVE20', title: '₱1,100 OFF', subtitle: 'Orders ₱5,500 & Above' },
 ];
 
 export function FlashSaleHero({ onClaimVoucher }: Props) {

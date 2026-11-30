@@ -22,6 +22,7 @@ import {
   Icon,
 } from 'react-native-paper';
 import { useCart } from '@/context/CartContext';
+import { formatPHP } from '@/utils/currency';
 
 const QUICK_PROMOS = ['WELCOME10', 'GROUP7', 'SAVE20'];
 
@@ -228,7 +229,7 @@ export default function CartScreen() {
                         variant="titleMedium"
                         style={{ color: theme.colors.primary, fontWeight: '900', marginTop: 4 }}
                       >
-                        ${(unitPrice * (entry.quantity || 1)).toFixed(2)}
+                        {formatPHP(unitPrice * (entry.quantity || 1))}
                       </Text>
                       {!isChecked && (
                         <Text style={{ fontSize: 11, color: theme.colors.onSurfaceVariant, marginTop: 2 }}>
@@ -308,7 +309,7 @@ export default function CartScreen() {
                 onPress={() => setDeliveryMode('express')}
                 style={{ flex: 1 }}
               >
-                Express (+$9.99)
+                Express (+₱560)
               </Chip>
             </View>
 
@@ -347,7 +348,7 @@ export default function CartScreen() {
                 Selected Subtotal ({selectedCount} items)
               </Text>
               <Text variant="bodyMedium" style={{ fontWeight: '700' }}>
-                ${selectedSubtotal.toFixed(2)}
+                {formatPHP(selectedSubtotal)}
               </Text>
             </View>
 
@@ -357,7 +358,7 @@ export default function CartScreen() {
                   Voucher ({appliedCode})
                 </Text>
                 <Text variant="bodyMedium" style={{ color: theme.colors.primary, fontWeight: '800' }}>
-                  -${discountAmount.toFixed(2)}
+                  -{formatPHP(discountAmount)}
                 </Text>
               </View>
             )}
@@ -378,7 +379,7 @@ export default function CartScreen() {
                 Checkout Total
               </Text>
               <Text variant="headlineSmall" style={{ fontWeight: '900', color: theme.colors.primary }}>
-                ${finalSelectedTotal.toFixed(2)}
+                {formatPHP(finalSelectedTotal)}
               </Text>
             </View>
 

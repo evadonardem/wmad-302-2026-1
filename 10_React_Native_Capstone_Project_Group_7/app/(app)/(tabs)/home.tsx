@@ -17,6 +17,7 @@ import { ProductQuickViewModal } from '@/components/ProductQuickViewModal';
 import { FlashSaleHero } from '@/components/FlashSaleHero';
 import { productApi } from '@/services/productApi';
 import { Product } from '@/types/product';
+import { formatPHP } from '@/utils/currency';
 
 const PAGE_SIZE = 12;
 
@@ -319,20 +320,7 @@ export default function HomeScreen() {
                             </Badge>
                           )}
                           <View style={{ position: 'absolute', top: 8, right: 8, gap: 6 }}>
-                            <TouchableOpacity
-                              onPress={() => toggleWishlist(product.id)}
-                              style={{
-                                backgroundColor: 'rgba(255,255,255,0.95)',
-                                borderRadius: 18,
-                                padding: 6,
-                              }}
-                            >
-                              <Icon
-                                source={wishlisted ? 'heart' : 'heart-outline'}
-                                size={18}
-                                color={wishlisted ? theme.colors.secondary : '#64748B'}
-                              />
-                            </TouchableOpacity>
+                            
                             <TouchableOpacity
                               onPress={() => setQuickViewProduct(product)}
                               style={{
@@ -375,7 +363,7 @@ export default function HomeScreen() {
                             }}
                           >
                             <Text style={{ fontSize: 17, fontWeight: '900', color: theme.colors.primary }}>
-                              ${discounted.toFixed(2)}
+                              {formatPHP(discounted)}
                             </Text>
                             {product.discountPercentage > 0 && (
                               <Text
@@ -385,7 +373,7 @@ export default function HomeScreen() {
                                   textDecorationLine: 'line-through',
                                 }}
                               >
-                                ${product.price.toFixed(2)}
+                                {formatPHP(product.price)}
                               </Text>
                             )}
                           </View>

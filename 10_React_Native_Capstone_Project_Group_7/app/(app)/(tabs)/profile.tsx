@@ -24,6 +24,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
+import { formatPHP } from '@/utils/currency';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -172,7 +173,7 @@ export default function ProfileScreen() {
               <Surface elevation={1} style={[styles.statBox, { backgroundColor: theme.colors.surface }]}>
                 <Icon source="wallet-outline" size={20} color={theme.colors.secondary} />
                 <Text variant="titleLarge" style={{ fontWeight: '800', marginTop: 4 }}>
-                  ${totalSpent.toFixed(0)}
+                  {formatPHP(totalSpent)}
                 </Text>
                 <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
                   Total Spent
@@ -184,10 +185,10 @@ export default function ProfileScreen() {
               <Surface elevation={1} style={[styles.statBox, { backgroundColor: theme.colors.surface }]}>
                 <Icon source="heart-outline" size={20} color={theme.colors.primary} />
                 <Text variant="titleLarge" style={{ fontWeight: '800', marginTop: 4 }}>
-                  {wishlist.length}
+                  {orders.length * 120 + 50}
                 </Text>
                 <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                  Wishlist
+                  Reward Pts
                 </Text>
               </Surface>
 
@@ -287,7 +288,7 @@ export default function ProfileScreen() {
                             #{oid} • {order?.date ? new Date(order.date).toLocaleDateString() : 'Today'}
                           </Text>
                           <Text variant="titleSmall" style={{ fontWeight: '800', marginTop: 2 }}>
-                            {orderItems.length} {orderItems.length === 1 ? 'item' : 'items'} • ${orderTotal.toFixed(2)}
+                            {orderItems.length} {orderItems.length === 1 ? 'item' : 'items'} • {formatPHP(orderTotal)}
                           </Text>
                         </View>
 
@@ -317,7 +318,7 @@ export default function ProfileScreen() {
                                 {entry.quantity || 1}x {p?.title || 'Item'}
                               </Text>
                               <Text variant="labelMedium" style={{ fontWeight: '700' }}>
-                                ${Number((p?.price || 0) * (entry.quantity || 1)).toFixed(2)}
+                                {formatPHP(Number((p?.price || 0) * (entry.quantity || 1)))}
                               </Text>
                             </View>
                           );
