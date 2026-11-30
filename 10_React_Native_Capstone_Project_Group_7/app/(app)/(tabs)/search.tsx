@@ -43,14 +43,10 @@ export default function SearchScreen() {
   const theme = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ category?: string; q?: string }>();
-  const { addToCart } = useCart();
-  const {
-    toggleWishlist,
-    isWishlisted,
-    recentSearches = [],
-    addRecentSearch,
-    clearRecentSearches,
-  } = useMarketplace();
+  const mktSearch = useMarketplace() as any;
+  const recentSearches: string[] = mktSearch.recentSearches ?? [];
+  const addRecentSearch = mktSearch.addRecentSearch ?? (() => {});
+  const clearRecentSearches = mktSearch.clearRecentSearches ?? (() => {});
 
   const { width } = useWindowDimensions();
   const isDesktop = Platform.OS === 'web' && width >= 900;
