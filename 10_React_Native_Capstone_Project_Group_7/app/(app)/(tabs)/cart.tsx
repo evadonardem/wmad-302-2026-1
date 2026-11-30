@@ -412,7 +412,7 @@ export default function CartScreen() {
               onPress={openCheckoutModal}
               contentStyle={{ paddingVertical: 6 }}
             >
-              Proceed to Checkout
+              Instant Express Checkout →
             </Button>
           </Card>
         </ScrollView>

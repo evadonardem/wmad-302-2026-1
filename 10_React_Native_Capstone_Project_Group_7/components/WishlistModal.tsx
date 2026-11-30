@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { View, Image, ScrollView, StyleSheet } from 'react-native';
 import {
   Modal,
@@ -6,28 +6,28 @@ import {
   Text,
   Button,
   IconButton,
-  useTheme,
-  Divider,
-  ActivityIndicator,
   Surface,
+  ActivityIndicator,
+  useTheme,
+  Icon,
 } from 'react-native-paper';
-import { useRouter } from 'expo-router';
+import { productApi } from '@/services/productApi';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { useCart } from '@/context/CartContext';
-import { productApi } from '@/services/productApi';
 import { Product } from '@/types/product';
 
 interface Props {
   visible: boolean;
   onDismiss: () => void;
-  onNotify?: (msg: string) => void;
 }
 
-export function WishlistModal({ visible, onDismiss, onNotify }: Props) {
+export function WishlistModal({ visible, onDismiss }: Props) {
   const theme = useTheme();
-  const router = useRouter();
   const mkt = useMarketplace() as any;
-  const wishlist: number[] = Array.isArray(mkt.wishlist) ? mkt.wishlist : Array.isArray(mkt.wishlistIds) ? mkt.wishlistIds : [];
+  const wishlistIds: number[] = useMemo(
+    () => (Array.isArray(mkt.wishlist) ? mkt.wishlist : Array.isArray(mkt.wishlistIds) ? mkt.wishlistIds : []),
+    [mkt.wishlist, mkt.wishlistIds]
+  );
   const toggleWishlist = mkt.toggleWishlist;
   const { addToCart } = useCart();
 
@@ -36,15 +36,13 @@ export function WishlistModal({ visible, onDismiss, onNotify }: Props) {
 
   useEffect(() => {
     if (!visible) return;
-    if (!wishlist || wishlist.length === 0) {
+    if (wishlistIds.length === 0) {
       setItems([]);
       return;
     }
     let active = true;
     setLoading(true);
-    Promise.all(
-      wishlist.map((id: number) => productApi.getProductById(id).catch(() => null))
-    )
+    Promise.all(wishlistIds.map((id) => productApi.getProductById(id).catch(() => null)))
       .then((res) => {
         if (active) setItems(res.filter((p): p is Product => p !== null));
       })
@@ -54,13 +52,15 @@ export function WishlistModal({ visible, onDismiss, onNotify }: Props) {
     return () => {
       active = false;
     };
-  }, [visible, wishlist]);
+  }, [visible, wishlistIds]);
+
+  const totalBoardValue = items.reduce(
+    (sum, p) => sum + p.price * (1 - (p.discountPercentage || 0) / 100),
+    0
+  );
 
   const handleMoveAllToCart = () => {
-    items.forEach((item) => {
-      if (item.stock > 0) addToCart(item, 1);
-    });
-    onNotify?.(`Added ${items.length} wishlist item(s) to cart!`);
+    items.forEach((p) => addToCart(p, 1));
     onDismiss();
   };
 
@@ -69,85 +69,85 @@ export function WishlistModal({ visible, onDismiss, onNotify }: Props) {
       <Modal
         visible={visible}
         onDismiss={onDismiss}
-        contentContainerStyle={[
-          styles.modal,
-          { backgroundColor: theme.colors.surface },
-        ]}
+        contentContainerStyle={[styles.modal, { backgroundColor: theme.colors.surface }]}
       >
         <View style={styles.header}>
-          <Text variant="titleLarge" style={{ fontWeight: '800' }}>
-            My Wishlist ({wishlist.length})
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon source="heart-multiple" size={24} color="#EE4D2D" />
+            <View>
+              <Text variant="titleLarge" style={{ fontWeight: '900' }}>
+                Saved Wishlist Board
+              </Text>
+              <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                {items.length} saved • Est. Total ${totalBoardValue.toFixed(2)}
+              </Text>
+            </View>
+          </View>
           <IconButton icon="close" size={22} onPress={onDismiss} />
         </View>
-        <Divider style={{ marginBottom: 12 }} />
 
         {loading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" />
+            <ActivityIndicator size="large" color="#EE4D2D" />
           </View>
         ) : items.length === 0 ? (
           <View style={styles.center}>
-            <Text variant="titleMedium" style={{ fontWeight: '700' }}>
-              Your wishlist is empty
+            <Icon source="heart-plus-outline" size={44} color={theme.colors.onSurfaceVariant} />
+            <Text variant="titleMedium" style={{ fontWeight: '700', marginTop: 8 }}>
+              Your wishlist board is empty
             </Text>
-            <Text
-              variant="bodyMedium"
-              style={{ color: theme.colors.onSurfaceVariant, marginTop: 4 }}
-            >
-              Tap the heart icon on any product to save it here.
+            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, textAlign: 'center', marginTop: 4 }}>
+              Tap the heart icon on any product to track prices and save items for later.
             </Text>
           </View>
         ) : (
           <>
-            <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ gap: 10 }}>
-              {items.map((item) => (
-                <Surface
-                  key={item.id}
-                  elevation={1}
-                  style={[styles.rowCard, { backgroundColor: theme.colors.surfaceVariant }]}
-                >
-                  <Image source={{ uri: item.thumbnail }} style={styles.thumb} />
-                  <View style={{ flex: 1 }}>
-                    <Text
-                      variant="titleSmall"
-                      numberOfLines={1}
-                      style={{ fontWeight: '700' }}
+            <ScrollView style={{ maxHeight: 340, marginVertical: 10 }} contentContainerStyle={{ gap: 8 }}>
+              {items.map((item) => {
+                const salePrice = item.price * (1 - (item.discountPercentage || 0) / 100);
+                return (
+                  <Surface
+                    key={item.id}
+                    elevation={1}
+                    style={[styles.rowCard, { backgroundColor: theme.colors.surfaceVariant }]}
+                  >
+                    <Image source={{ uri: item.thumbnail }} style={styles.thumb} />
+                    <View style={{ flex: 1 }}>
+                      <Text variant="titleSmall" numberOfLines={1} style={{ fontWeight: '700' }}>
+                        {item.title}
+                      </Text>
+                      <Text variant="labelLarge" style={{ color: '#EE4D2D', fontWeight: '900' }}>
+                        ${salePrice.toFixed(2)}
+                      </Text>
+                    </View>
+                    <Button
+                      mode="contained"
+                      compact
+                      buttonColor="#EE4D2D"
                       onPress={() => {
-                        onDismiss();
-                        router.push(`/(app)/product/${item.id}`);
+                        addToCart(item, 1);
+                        toggleWishlist?.(item.id);
                       }}
                     >
-                      {item.title}
-                    </Text>
-                    <Text
-                      variant="bodyMedium"
-                      style={{ color: theme.colors.primary, fontWeight: '800' }}
-                    >
-                      ${item.price.toFixed(2)}
-                    </Text>
-                  </View>
-                  <IconButton
-                    icon="cart-plus"
-                    size={20}
-                    onPress={() => {
-                      addToCart(item, 1);
-                      onNotify?.(`Added "${item.title}" to cart!`);
-                    }}
-                  />
-                  <IconButton
-                    icon="delete-outline"
-                    iconColor={theme.colors.error}
-                    size={20}
-                    onPress={() => toggleWishlist(item.id)}
-                  />
-                </Surface>
-              ))}
+                      Move to Cart
+                    </Button>
+                    <IconButton
+                      icon="delete-outline"
+                      size={18}
+                      onPress={() => toggleWishlist?.(item.id)}
+                    />
+                  </Surface>
+                );
+              })}
             </ScrollView>
 
-            <Divider style={{ marginVertical: 12 }} />
-            <Button mode="contained" icon="cart-arrow-down" onPress={handleMoveAllToCart}>
-              Add All to Cart ({items.length})
+            <Button
+              mode="contained"
+              icon="cart-arrow-down"
+              buttonColor="#17153B"
+              onPress={handleMoveAllToCart}
+            >
+              Move All {items.length} Items to Cart (${totalBoardValue.toFixed(2)})
             </Button>
           </>
         )}
@@ -159,8 +159,8 @@ export function WishlistModal({ visible, onDismiss, onNotify }: Props) {
 const styles = StyleSheet.create({
   modal: {
     margin: 16,
-    padding: 18,
-    borderRadius: 20,
+    padding: 20,
+    borderRadius: 24,
     maxWidth: 540,
     width: '94%',
     alignSelf: 'center',
@@ -171,19 +171,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   center: {
-    paddingVertical: 40,
+    paddingVertical: 36,
     alignItems: 'center',
   },
   rowCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 8,
-    borderRadius: 12,
-    gap: 10,
+    padding: 10,
+    borderRadius: 14,
+    gap: 8,
   },
   thumb: {
-    width: 54,
-    height: 54,
-    borderRadius: 8,
+    width: 48,
+    height: 48,
+    borderRadius: 10,
   },
 });

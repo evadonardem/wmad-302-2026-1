@@ -1,200 +1,274 @@
-/**
- * Categories Screen - Marketplace
- * Displays category grid with live product counts and navigates to filtered search
- */
-import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, Button, useTheme } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import {
+  Text,
+  Surface,
+  Button,
+  Chip,
+  ActivityIndicator,
+  Snackbar,
+  useTheme,
+  Icon,
+} from 'react-native-paper';
 import { productApi } from '@/services/productApi';
+import { useCart } from '@/context/CartContext';
+import { Product } from '@/types/product';
 
-interface CategoryItem {
-  slug: string;
-  name: string;
-  count: number;
-}
-
-const CATEGORY_ICONS: Record<string, keyof typeof MaterialCommunityIcons.glyphMap> = {
-  beauty: 'lipstick',
-  fragrances: 'spray',
-  furniture: 'sofa',
-  groceries: 'cart-variant',
-  'home-decoration': 'lamp',
-  'kitchen-accessories': 'silverware-fork-knife',
-  laptops: 'laptop',
-  'mens-shirts': 'tshirt-crew',
-  'mens-shoes': 'shoe-formal',
-  'mens-watches': 'watch',
-  'mobile-accessories': 'headphones',
-  motorcycle: 'motorbike',
-  'skin-care': 'lotion-outline',
-  smartphones: 'cellphone',
-  'sports-accessories': 'basketball',
-  sunglasses: 'sunglasses',
-  tablets: 'tablet',
-  tops: 'hanger',
-  vehicle: 'car',
-  'womens-bags': 'bag-personal',
-  'womens-dresses': 'human-female',
-  'womens-jewellery': 'diamond-stone',
-  'womens-shoes': 'shoe-heel',
-  'womens-watches': 'watch-variant',
+const DEPT_META: Record<string, { icon: string; accent: string; tagline: string }> = {
+  beauty: { icon: 'sparkles', accent: '#EC4899', tagline: 'Clean skincare & daily glow essentials' },
+  fragrances: { icon: 'spray', accent: '#8B5CF6', tagline: 'Signature scents & luxury perfumes' },
+  furniture: { icon: 'sofa-outline', accent: '#D97706', tagline: 'Ergonomic WFH & modern living pieces' },
+  groceries: { icon: 'basket-outline', accent: '#10B981', tagline: 'Pantry staples & organic fresh picks' },
+  'home-decoration': { icon: 'lamp-outline', accent: '#F59E0B', tagline: 'Ambient lighting & aesthetic accents' },
+  'kitchen-accessories': { icon: 'silverware-fork-knife', accent: '#EF4444', tagline: 'Chef-grade cookware & smart tools' },
+  laptops: { icon: 'laptop', accent: '#3B82F6', tagline: 'Creator workstations & ultrabooks' },
+  'mens-shirts': { icon: 'tshirt-crew-outline', accent: '#0EA5E9', tagline: 'Tailored casuals & breathable essentials' },
+  'mens-shoes': { icon: 'shoe-sneaker', accent: '#6366F1', tagline: 'Streetwear kicks & everyday runners' },
+  smartphones: { icon: 'cellphone', accent: '#EE4D2D', tagline: 'Flagship cameras & 5G powerhouses' },
 };
 
 export default function CategoriesScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const [categories, setCategories] = useState<CategoryItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const { width } = useWindowDimensions();
+  const isWide = width >= 820;
+  const { addToCart } = useCart();
 
-  const loadCategories = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const rawCategories = (await productApi.getCategories()) as unknown[];
+  const [categories, setCategories] = useState<{ slug: string; name: string }[]>([]);
+  const [activeSlug, setActiveSlug] = useState<string>('smartphones');
+  const [previewItems, setPreviewItems] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [snackbarMsg, setSnackbarMsg] = useState('');
 
-      const normalized = rawCategories.map((entry) => {
-        if (typeof entry === 'string') {
-          return {
-            slug: entry,
-            name: entry.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-          };
-        }
-        const obj = entry as { slug?: string; name?: string };
-        const slug = obj.slug || obj.name || 'general';
-        const name = obj.name || slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
-        return { slug, name };
-      });
-
-      const withCounts = await Promise.all(
-        normalized.map(async (cat) => {
-          try {
-            const res = await productApi.getProductsByCategory(cat.slug, { limit: 1 });
-            return { ...cat, count: res.total };
-          } catch {
-            return { ...cat, count: 0 };
+  useEffect(() => {
+    productApi
+      .getCategories()
+      .then((raw: unknown[]) => {
+        if (!Array.isArray(raw)) return;
+        const mapped = raw.slice(0, 14).map((item) => {
+          if (typeof item === 'string') {
+            return {
+              slug: item,
+              name: item.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
+            };
           }
-        })
-      );
-
-      setCategories(withCounts);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load categories');
-    } finally {
-      setLoading(false);
-    }
+          const obj = item as { slug?: string; name?: string };
+          const slug = obj.slug || obj.name || 'beauty';
+          const name = obj.name || slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+          return { slug, name };
+        });
+        setCategories(mapped);
+        if (mapped.length > 0 && !mapped.some((m) => m.slug === 'smartphones')) {
+          setActiveSlug(mapped[0].slug);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
-    loadCategories();
-  }, [loadCategories]);
+    let active = true;
+    setLoading(true);
+    productApi
+      .getProductsByCategory(activeSlug, { limit: 8, skip: 0 })
+      .then((res) => {
+        if (active) setPreviewItems(Array.isArray(res?.products) ? res.products : []);
+      })
+      .catch(() => {
+        if (active) setPreviewItems([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeSlug]);
+
+  const meta = DEPT_META[activeSlug] || {
+    icon: 'shape-outline',
+    accent: '#EE4D2D',
+    tagline: 'Handpicked top-rated items in this collection',
+  };
+  const activeName =
+    categories.find((c) => c.slug === activeSlug)?.name ||
+    activeSlug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <View
-        style={{
-          backgroundColor: theme.colors.primary,
-          paddingTop: 48,
-          paddingBottom: 16,
-          paddingHorizontal: 16,
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          padding: 16,
+          maxWidth: 1300,
+          width: '100%',
+          alignSelf: 'center',
+          gap: 16,
         }}
       >
-        <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700' }}>All Categories</Text>
-        <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 2 }}>
-          Browse {categories.length} departments
-        </Text>
-      </View>
-
-      {loading ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color={theme.colors.primary} />
-          <Text style={{ marginTop: 10, color: theme.colors.onSurfaceVariant }}>
-            Loading categories...
+        {/* Interactive Department Rail */}
+        <View>
+          <Text variant="titleLarge" style={{ fontWeight: '900', marginBottom: 4 }}>
+            🧭 Interactive Department Explorer
           </Text>
-        </View>
-      ) : error ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
-          <Text style={{ color: theme.colors.error, marginBottom: 12 }}>{error}</Text>
-          <Button mode="contained" onPress={loadCategories}>
-            Try Again
-          </Button>
-        </View>
-      ) : (
-        <FlatList
-          data={categories}
-          numColumns={2}
-          keyExtractor={(item) => item.slug}
-          contentContainerStyle={{ padding: 12 }}
-          columnWrapperStyle={{ justifyContent: 'space-between' }}
-          renderItem={({ item }) => {
-            const iconName = CATEGORY_ICONS[item.slug] || 'tag-outline';
-            return (
-              <TouchableOpacity
-                style={{ width: '48.5%', marginBottom: 12 }}
-                activeOpacity={0.85}
-                onPress={() =>
-                  router.push({
-                    pathname: '/(app)/(tabs)/search',
-                    params: { category: item.slug },
-                  })
-                }
-              >
-                <Card
-                  style={{
-                    backgroundColor: theme.colors.surface,
-                    borderRadius: 12,
-                    paddingVertical: 16,
-                    paddingHorizontal: 12,
-                  }}
-                  elevation={2}
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, marginBottom: 10 }}>
+            Tap any department pill to dynamically preview curated products & instant deals
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            {categories.map((cat) => {
+              const selected = cat.slug === activeSlug;
+              const cMeta = DEPT_META[cat.slug];
+              return (
+                <Chip
+                  key={cat.slug}
+                  selected={selected}
+                  icon={cMeta?.icon || 'tag-outline'}
+                  onPress={() => setActiveSlug(cat.slug)}
+                  style={selected ? { backgroundColor: '#17153B' } : undefined}
+                  textStyle={selected ? { color: '#FFFFFF', fontWeight: '800' } : undefined}
                 >
-                  <View style={{ alignItems: 'center' }}>
-                    <View
-                      style={{
-                        width: 52,
-                        height: 52,
-                        borderRadius: 26,
-                        backgroundColor: theme.colors.primaryContainer,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginBottom: 10,
-                      }}
-                    >
-                      <MaterialCommunityIcons
-                        name={iconName}
-                        size={26}
-                        color={theme.colors.primary}
-                      />
+                  {cat.name}
+                </Chip>
+              );
+            })}
+          </ScrollView>
+        </View>
+
+        {/* Featured Department Spotlight Banner */}
+        <Surface
+          elevation={2}
+          style={[
+            styles.spotlightCard,
+            { backgroundColor: '#17153B', borderColor: meta.accent },
+          ]}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+            <View style={[styles.iconOrb, { backgroundColor: meta.accent }]}>
+              <Icon source={meta.icon} size={26} color="#FFFFFF" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text variant="labelSmall" style={{ color: '#FDE68A', fontWeight: '800' }}>
+                CURATED COLLECTION • {previewItems.length} FEATURED ITEMS
+              </Text>
+              <Text variant="headlineSmall" style={{ color: '#FFFFFF', fontWeight: '900' }}>
+                {activeName}
+              </Text>
+              <Text variant="bodySmall" style={{ color: 'rgba(255,255,255,0.8)', marginTop: 2 }}>
+                {meta.tagline}
+              </Text>
+            </View>
+          </View>
+          <Button
+            mode="contained"
+            buttonColor="#EE4D2D"
+            icon="arrow-right"
+            contentStyle={{ flexDirection: 'row-reverse' }}
+            onPress={() => router.push('/(app)/(tabs)/search')}
+          >
+            Full Catalog
+          </Button>
+        </Surface>
+
+        {/* Live Interactive Product Showcase for Selected Department */}
+        {loading ? (
+          <View style={{ paddingVertical: 40, alignItems: 'center' }}>
+            <ActivityIndicator size="large" color="#EE4D2D" />
+          </View>
+        ) : (
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              gap: 12,
+            }}
+          >
+            {previewItems.map((item) => {
+              const salePrice = item.price * (1 - (item.discountPercentage || 0) / 100);
+              return (
+                <Surface
+                  key={item.id}
+                  elevation={1}
+                  style={[
+                    styles.previewCard,
+                    {
+                      width: isWide ? '23.8%' : '48%',
+                      backgroundColor: theme.colors.surface,
+                    },
+                  ]}
+                >
+                  <TouchableOpacity onPress={() => router.push(`/(app)/product/${item.id}`)}>
+                    <Image source={{ uri: item.thumbnail }} style={styles.previewImg} />
+                    <View style={{ padding: 10 }}>
+                      <Text variant="labelSmall" style={{ color: meta.accent, fontWeight: '800' }}>
+                        ⭐ {item.rating.toFixed(1)} • {item.stock} in stock
+                      </Text>
+                      <Text variant="titleSmall" numberOfLines={1} style={{ fontWeight: '700', marginTop: 2 }}>
+                        {item.title}
+                      </Text>
+                      <Text variant="titleMedium" style={{ fontWeight: '900', color: '#EE4D2D', marginTop: 4 }}>
+                        ${salePrice.toFixed(2)}
+                      </Text>
                     </View>
-                    <Text
-                      numberOfLines={1}
-                      style={{
-                        fontSize: 14,
-                        fontWeight: '700',
-                        color: theme.colors.onSurface,
-                        textAlign: 'center',
+                  </TouchableOpacity>
+                  <View style={{ paddingHorizontal: 10, paddingBottom: 10 }}>
+                    <Button
+                      mode="contained-tonal"
+                      compact
+                      icon="cart-plus"
+                      onPress={() => {
+                        addToCart(item, 1);
+                        setSnackbarMsg(`Added "${item.title}" to cart!`);
                       }}
                     >
-                      {item.name}
-                    </Text>
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        color: theme.colors.onSurfaceVariant,
-                        marginTop: 4,
-                      }}
-                    >
-                      {item.count} {item.count === 1 ? 'item' : 'items'}
-                    </Text>
+                      Quick Add
+                    </Button>
                   </View>
-                </Card>
-              </TouchableOpacity>
-            );
-          }}
-        />
-      )}
+                </Surface>
+              );
+            })}
+          </View>
+        )}
+      </ScrollView>
+
+      <Snackbar visible={!!snackbarMsg} onDismiss={() => setSnackbarMsg('')} duration={1800}>
+        {snackbarMsg}
+      </Snackbar>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  spotlightCard: {
+    borderRadius: 22,
+    padding: 18,
+    borderWidth: 1.5,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  iconOrb: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  previewCard: {
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  previewImg: {
+    width: '100%',
+    height: 130,
+    backgroundColor: '#F3F4F6',
+  },
+});

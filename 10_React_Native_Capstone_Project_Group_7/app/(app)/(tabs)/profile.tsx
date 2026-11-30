@@ -1,6 +1,6 @@
 /**
  * Profile Screen - Marketplace
- * Edit profile (PUT /users/{id}), Order History (GET /carts/user/{id}), Addresses, Dark Mode, Logout
+ * Edit profile (PUT /users/{id}), Interactive Order Tracker & Receipts (GET /carts/user/{id}), Addresses, Dark Mode, Logout
  */
 import React, { useState, useCallback } from 'react';
 import {
