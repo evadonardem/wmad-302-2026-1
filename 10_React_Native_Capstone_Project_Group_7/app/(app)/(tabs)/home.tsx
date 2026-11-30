@@ -474,7 +474,7 @@ export default function HomeScreen() {
                           textColor="#EE4D2D"
                           onPress={() => {
                             handleQuickAdd(product);
-                            router.push('/(app)/checkout');
+                            router.push('/(app)/(tabs)/cart' as any);
                           }}
                         >
                           Express Buy
