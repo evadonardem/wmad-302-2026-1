@@ -121,7 +121,7 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         contentContainerStyle={{
-          paddingBottom: 36,
+          paddingBottom: 96,
           maxWidth: 1280,
           width: '100%',
           alignSelf: 'center',
@@ -445,6 +445,7 @@ export default function HomeScreen() {
         visible={!!snackbarMsg}
         onDismiss={() => setSnackbarMsg('')}
         duration={2200}
+        wrapperStyle={{ bottom: 86, zIndex: 90 }}
         action={{ label: 'View Bag', onPress: () => router.push('/(app)/(tabs)/cart') }}
       >
         {snackbarMsg}
