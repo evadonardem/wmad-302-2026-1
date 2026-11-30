@@ -66,7 +66,7 @@ export function FlashSaleHero({ onClaimVoucher }: Props) {
             </Pressable>
           </View>
 
-          <Text variant="headlineMedium" style={styles.headline}>
+          <Text variant="titleLarge" style={styles.headline}>
             Curated Deals. Instant Savings. Zero Regrets.
           </Text>
           <Text variant="bodyMedium" style={styles.subheadline}>
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     gap: 12,
-    minWidth: 215,
+    minWidth: 160,
     flex: 1,
   },
   voucherCode: {
