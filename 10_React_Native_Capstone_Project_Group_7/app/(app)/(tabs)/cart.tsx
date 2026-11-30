@@ -45,7 +45,7 @@ export default function CartScreen() {
   // Automatically select newly added items while preserving unchecked items
   useEffect(() => {
     setSelectedIds((prev) => {
-      const currentIds = items.map((entry) => (entry.product || entry).id);
+      const currentIds = items.map((entry, idx) => Number(entry.productId ?? entry.product?.id ?? entry.id ?? idx + 1));
       if (prev.length === 0 && currentIds.length > 0) return currentIds;
       const stillInCart = prev.filter((id) => currentIds.includes(id));
       const brandNew = currentIds.filter((id) => !prev.includes(id));
@@ -64,12 +64,12 @@ export default function CartScreen() {
     if (allSelected) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(items.map((entry) => (entry.product || entry).id));
+      setSelectedIds(items.map((entry, idx) => Number(entry.productId ?? entry.product?.id ?? entry.id ?? idx + 1)));
     }
   };
 
   const selectedEntries = items.filter((entry) =>
-    selectedIds.includes((entry.product || entry).id)
+    selectedIds.includes(Number(entry.productId ?? entry.product?.id ?? entry.id))
   );
 
   const selectedSubtotal = selectedEntries.reduce((sum, entry) => {
@@ -118,7 +118,7 @@ export default function CartScreen() {
       return;
     }
     router.push({
-      pathname: '/(app)/checkout' as any,
+      pathname: '/checkout' as any,
       params: {
         selectedIds: selectedIds.join(','),
         deliveryMode,
@@ -191,14 +191,15 @@ export default function CartScreen() {
             </Surface>
 
             {/* Item Cards with Individual Checkboxes */}
-            {items.map((entry) => {
+            {items.map((entry, idx) => {
               const product = entry.product || entry;
-              const isChecked = selectedIds.includes(product.id);
+              const itemId = Number(entry.productId ?? product.id ?? idx + 1);
+              const isChecked = selectedIds.includes(itemId);
               const unitPrice = product.price * (1 - (product.discountPercentage || 0) / 100);
 
               return (
                 <Surface
-                  key={product.id}
+                  key={`cart-item-${itemId}-${idx}`}
                   elevation={1}
                   style={[
                     styles.itemCard,
@@ -211,11 +212,11 @@ export default function CartScreen() {
                 >
                   <Checkbox
                     status={isChecked ? 'checked' : 'unchecked'}
-                    onPress={() => toggleSelect(product.id)}
+                    onPress={() => toggleSelect(itemId)}
                   />
 
                   <TouchableOpacity
-                    onPress={() => router.push(`/(app)/product/${product.id}`)}
+                    onPress={() => router.push(`/(app)/product/${itemId}` as any)}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}
                   >
                     <Image source={{ uri: product.thumbnail }} style={styles.thumb} />
@@ -243,14 +244,14 @@ export default function CartScreen() {
                       icon="delete-outline"
                       size={18}
                       style={{ margin: 0 }}
-                      onPress={() => removeFromCart(product.id)}
+                      onPress={() => removeFromCart(itemId)}
                     />
                     <View style={[styles.qtyBox, { backgroundColor: theme.colors.surfaceVariant }]}>
                       <TouchableOpacity
                         onPress={() =>
                           entry.quantity > 1
-                            ? updateQuantity(product.id, entry.quantity - 1)
-                            : removeFromCart(product.id)
+                            ? updateQuantity(itemId, entry.quantity - 1)
+                            : removeFromCart(itemId)
                         }
                         style={styles.qtyBtn}
                       >
@@ -260,7 +261,7 @@ export default function CartScreen() {
                         {entry.quantity}
                       </Text>
                       <TouchableOpacity
-                        onPress={() => updateQuantity(product.id, entry.quantity + 1)}
+                        onPress={() => updateQuantity(itemId, entry.quantity + 1)}
                         style={styles.qtyBtn}
                       >
                         <Text style={{ fontWeight: '900', fontSize: 15 }}>+</Text>
