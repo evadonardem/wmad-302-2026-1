@@ -44,6 +44,7 @@ export default function SearchScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ category?: string; q?: string }>();
   const mktSearch = useMarketplace() as any;
+  const { isWishlisted, toggleWishlist } = mktSearch;
   const recentSearches: string[] = mktSearch.recentSearches ?? [];
   const addRecentSearch = mktSearch.addRecentSearch ?? (() => {});
   const clearRecentSearches = mktSearch.clearRecentSearches ?? (() => {});
