@@ -90,7 +90,7 @@ export function FlashSaleHero({ onClaimVoucher }: Props) {
                   <Button
                     mode="contained"
                     compact
-                    buttonColor={isClaimed ? '#10B981' : '#0F766E'}
+                    buttonColor={isClaimed ? '#10B981' : '#3B6E8C'}
                     textColor="#FFFFFF"
                     onPress={() => handleClaim(v.code)}
                   >
@@ -107,11 +107,11 @@ export function FlashSaleHero({ onClaimVoucher }: Props) {
       <View style={styles.bentoRow}>
         <Surface
           elevation={1}
-          style={[styles.bentoCard, { backgroundColor: theme.colors.surface, borderLeftColor: '#0F766E' }]}
+          style={[styles.bentoCard, { backgroundColor: theme.colors.surface, borderLeftColor: '#3B6E8C' }]}
         >
           <Pressable style={styles.bentoInner} onPress={() => router.push('/(app)/(tabs)/search?q=phone')}>
-            <View style={[styles.bentoIconWrap, { backgroundColor: '#CCFBF1' }]}>
-              <Icon source="fire" size={22} color="#0F766E" />
+            <View style={[styles.bentoIconWrap, { backgroundColor: '#DCE7EE' }]}>
+              <Icon source="fire" size={22} color="#3B6E8C" />
             </View>
             <View style={{ flex: 1 }}>
               <Text variant="titleSmall" style={{ fontWeight: '800' }}>Trending Tech</Text>
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   },
   heroCanvas: {
     borderRadius: 24,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#2E4352',
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,

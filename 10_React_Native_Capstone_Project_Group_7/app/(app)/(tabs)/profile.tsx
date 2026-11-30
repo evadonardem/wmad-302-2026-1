@@ -67,7 +67,7 @@ export default function ProfileScreen() {
       const prod = entry.product || entry;
       if (prod?.id) addToCart(prod, entry.quantity || 1);
     });
-    setSnackbarMsg('All items from this order added back to your bag!');
+    setSnackbarMsg('Items added back to your bag!');
   };
 
   return (
@@ -75,40 +75,53 @@ export default function ProfileScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          padding: 16,
-          maxWidth: 1240,
+          padding: 14,
+          maxWidth: 1180,
           width: '100%',
           alignSelf: 'center',
-          gap: 16,
-          paddingBottom: 36,
+          gap: 14,
+          paddingBottom: 32,
         }}
       >
-        {/* Top Bento Row: VIP Identity Card + Quick Metrics */}
+        {/* Top Member Card + Clean Non-Overlapping Stats Row */}
         <View style={{ flexDirection: isWide ? 'row' : 'column', gap: 14 }}>
-          {/* Obsidian & Emerald VIP Member Card */}
-          <Surface elevation={3} style={[styles.vipCard, { flex: 1.4 }]}>
-            <View style={styles.vipTop}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          {/* Soft Muted Slate Member Card (Not pure black, not pure white) */}
+          <Surface
+            elevation={1}
+            style={[
+              styles.memberCard,
+              {
+                flex: isWide ? 1.3 : undefined,
+                backgroundColor: '#2E4352',
+              },
+            ]}
+          >
+            <View style={styles.memberTop}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
                 {user?.image ? (
                   <Image source={{ uri: user.image }} style={styles.avatarImg} />
                 ) : (
                   <View style={styles.avatarFallback}>
-                    <Text style={{ color: '#0F172A', fontWeight: '900', fontSize: 20 }}>
+                    <Text style={{ color: '#2E4352', fontWeight: '800', fontSize: 18 }}>
                       {(user?.firstName?.[0] || 'E').toUpperCase()}
                     </Text>
                   </View>
                 )}
-                <View>
+                <View style={{ flex: 1 }}>
                   <View style={styles.tierBadge}>
-                    <Icon source="crown" size={13} color="#FBBF24" />
-                    <Text style={{ color: '#FBBF24', fontSize: 11, fontWeight: '800' }}>
-                      EMERALD PRIORITY MEMBER
+                    <Icon source="star-four-points" size={12} color="#E2D2B5" />
+                    <Text style={{ color: '#E2D2B5', fontSize: 10, fontWeight: '700' }}>
+                      VERIFIED MEMBER
                     </Text>
                   </View>
-                  <Text variant="headlineSmall" style={{ color: '#FFFFFF', fontWeight: '900', marginTop: 2 }}>
+                  <Text
+                    variant="titleLarge"
+                    numberOfLines={1}
+                    style={{ color: '#F1F5F9', fontWeight: '800', marginTop: 2 }}
+                  >
                     {user ? `${user.firstName} ${user.lastName}` : 'Emily Johnson'}
                   </Text>
-                  <Text variant="bodySmall" style={{ color: '#94A3B8' }}>
+                  <Text variant="bodySmall" numberOfLines={1} style={{ color: '#CBD5E1' }}>
                     {user?.email || 'emily.johnson@x.dummyjson.com'}
                   </Text>
                 </View>
@@ -117,130 +130,143 @@ export default function ProfileScreen() {
               <Button
                 mode="outlined"
                 compact
-                textColor="#2DD4BF"
-                style={{ borderColor: '#2DD4BF' }}
+                textColor="#E2E8F0"
+                style={{ borderColor: 'rgba(226,232,240,0.4)' }}
                 onPress={() => setEditModal(true)}
               >
-                Edit Info
+                Edit
               </Button>
             </View>
 
-            <Divider style={{ backgroundColor: 'rgba(255,255,255,0.12)', marginVertical: 14 }} />
+            <Divider style={{ backgroundColor: 'rgba(255,255,255,0.14)', marginVertical: 12 }} />
 
-            <View style={styles.vipMetaRow}>
+            <View style={{ gap: 6 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Icon source="map-marker-outline" size={16} color="#2DD4BF" />
-                <Text variant="labelMedium" style={{ color: '#E2E8F0' }}>
+                <Icon source="map-marker-outline" size={15} color="#A7C4D4" />
+                <Text variant="bodySmall" style={{ color: '#E2E8F0' }}>
                   {shippingCity}
                 </Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Icon source="phone-outline" size={16} color="#2DD4BF" />
-                <Text variant="labelMedium" style={{ color: '#E2E8F0' }}>
+                <Icon source="phone-outline" size={15} color="#A7C4D4" />
+                <Text variant="bodySmall" style={{ color: '#E2E8F0' }}>
                   {phoneNum}
                 </Text>
               </View>
             </View>
           </Surface>
 
-          {/* Bento Stats Grid */}
-          <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            <Surface elevation={1} style={[styles.statBox, { backgroundColor: theme.colors.surface }]}>
-              <Icon source="package-variant-closed" size={22} color="#0F766E" />
-              <Text variant="headlineSmall" style={{ fontWeight: '900', marginTop: 6 }}>
-                {orders.length}
-              </Text>
-              <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Total Orders
-              </Text>
-            </Surface>
+          {/* Clean 2x2 Stats Grid (Explicit rows so cards NEVER overlap!) */}
+          <View style={{ flex: isWide ? 1 : undefined, gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Surface elevation={1} style={[styles.statBox, { backgroundColor: theme.colors.surface }]}>
+                <Icon source="package-variant-closed" size={20} color={theme.colors.primary} />
+                <Text variant="titleLarge" style={{ fontWeight: '800', marginTop: 4 }}>
+                  {orders.length}
+                </Text>
+                <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                  Orders
+                </Text>
+              </Surface>
 
-            <Surface elevation={1} style={[styles.statBox, { backgroundColor: theme.colors.surface }]}>
-              <Icon source="wallet-outline" size={22} color="#D97706" />
-              <Text variant="headlineSmall" style={{ fontWeight: '900', marginTop: 6 }}>
-                ${totalSpent.toFixed(0)}
-              </Text>
-              <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Lifetime Spend
-              </Text>
-            </Surface>
+              <Surface elevation={1} style={[styles.statBox, { backgroundColor: theme.colors.surface }]}>
+                <Icon source="wallet-outline" size={20} color={theme.colors.secondary} />
+                <Text variant="titleLarge" style={{ fontWeight: '800', marginTop: 4 }}>
+                  ${totalSpent.toFixed(0)}
+                </Text>
+                <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                  Total Spent
+                </Text>
+              </Surface>
+            </View>
 
-            <Surface elevation={1} style={[styles.statBox, { backgroundColor: theme.colors.surface }]}>
-              <Icon source="heart-outline" size={22} color="#0F766E" />
-              <Text variant="headlineSmall" style={{ fontWeight: '900', marginTop: 6 }}>
-                {wishlist.length}
-              </Text>
-              <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Saved Wishlist
-              </Text>
-            </Surface>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Surface elevation={1} style={[styles.statBox, { backgroundColor: theme.colors.surface }]}>
+                <Icon source="heart-outline" size={20} color={theme.colors.primary} />
+                <Text variant="titleLarge" style={{ fontWeight: '800', marginTop: 4 }}>
+                  {wishlist.length}
+                </Text>
+                <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                  Wishlist
+                </Text>
+              </Surface>
 
-            <Pressable
-              onPress={() => logout?.()}
-              style={[styles.statBox, { backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECACA' }]}
-            >
-              <Icon source="logout" size={22} color="#DC2626" />
-              <Text variant="titleMedium" style={{ fontWeight: '900', color: '#DC2626', marginTop: 8 }}>
-                Sign Out
-              </Text>
-              <Text variant="labelSmall" style={{ color: '#991B1B' }}>
-                End Session
-              </Text>
-            </Pressable>
+              <Pressable
+                onPress={() => logout?.()}
+                style={[
+                  styles.statBox,
+                  {
+                    backgroundColor: '#F6EAEA',
+                    borderWidth: 1,
+                    borderColor: '#E5C6C6',
+                  },
+                ]}
+              >
+                <Icon source="logout" size={20} color="#B94A48" />
+                <Text variant="titleMedium" style={{ fontWeight: '800', color: '#B94A48', marginTop: 4 }}>
+                  Sign Out
+                </Text>
+                <Text variant="labelSmall" style={{ color: '#8C3B3A' }}>
+                  Log out safely
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </View>
 
-        {/* Interactive Order Tracker & Expandable Digital Receipts */}
+        {/* Order Tracker & Digital Receipts (Fits cleanly in narrow phones) */}
         <Surface elevation={1} style={[styles.ordersPanel, { backgroundColor: theme.colors.surface }]}>
-          <View style={styles.ordersHeader}>
-            <View>
-              <Text variant="titleLarge" style={{ fontWeight: '900' }}>
-                📦 Live Order Tracker & Receipts
-              </Text>
-              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Tap any order card to inspect itemized receipts, delivery progress, or 1-tap reorder
-              </Text>
-            </View>
+          <Text variant="titleMedium" style={{ fontWeight: '800' }}>
+            Order History & Receipts
+          </Text>
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, marginTop: 2 }}>
+            Tap any order to view itemized details or reorder
+          </Text>
 
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              {(['all', 'active', 'delivered'] as const).map((tab) => (
-                <Chip
-                  key={tab}
-                  selected={orderTab === tab}
-                  onPress={() => setOrderTab(tab)}
-                >
-                  {tab === 'all' ? 'All' : tab === 'active' ? 'In Transit' : 'Delivered'}
-                </Chip>
-              ))}
-            </View>
-          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 8, marginTop: 10 }}
+          >
+            {(['all', 'active', 'delivered'] as const).map((tab) => (
+              <Chip
+                key={tab}
+                selected={orderTab === tab}
+                onPress={() => setOrderTab(tab)}
+              >
+                {tab === 'all' ? 'All Orders' : tab === 'active' ? 'In Transit' : 'Delivered'}
+              </Chip>
+            ))}
+          </ScrollView>
 
           {filteredOrders.length === 0 ? (
             <View style={styles.emptyOrders}>
-              <Icon source="shopping-search" size={44} color="#0F766E" />
-              <Text variant="titleMedium" style={{ fontWeight: '800', marginTop: 8 }}>
-                No orders in this view yet
+              <Icon source="package-variant" size={38} color={theme.colors.primary} />
+              <Text variant="titleSmall" style={{ fontWeight: '700', marginTop: 8 }}>
+                No orders yet
               </Text>
-              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, marginTop: 4 }}>
-                Once you complete a checkout, your live tracking timeline & digital receipt appear here.
+              <Text
+                variant="bodySmall"
+                style={{ color: theme.colors.onSurfaceVariant, textAlign: 'center', marginTop: 4 }}
+              >
+                Completed checkouts will appear here with live tracking and receipts.
               </Text>
               <Button
                 mode="contained"
-                buttonColor="#0F766E"
-                style={{ marginTop: 14 }}
+                style={{ marginTop: 12 }}
                 onPress={() => router.push('/(app)/(tabs)/home')}
               >
-                Explore Curated Deals
+                Browse Products
               </Button>
             </View>
           ) : (
-            <View style={{ gap: 12, marginTop: 14 }}>
+            <View style={{ gap: 10, marginTop: 12 }}>
               {filteredOrders.map((order, idx) => {
                 const oid = String(order?.id || `ORD-${1000 + idx}`);
                 const isExpanded = expandedOrder === oid;
                 const orderItems = Array.isArray(order?.items) ? order.items : [];
                 const orderTotal = Number(order?.total ?? order?.finalTotal ?? 0);
-                const statusLabel = order?.status || 'Confirmed & Packed';
+                const statusLabel = order?.status || 'Processing';
 
                 return (
                   <Surface
@@ -250,72 +276,61 @@ export default function ProfileScreen() {
                       styles.orderCard,
                       {
                         backgroundColor: theme.colors.surfaceVariant,
-                        borderColor: isExpanded ? '#0F766E' : theme.colors.outlineVariant,
+                        borderColor: isExpanded ? theme.colors.primary : theme.colors.outlineVariant,
                       },
                     ]}
                   >
                     <Pressable onPress={() => setExpandedOrder(isExpanded ? null : oid)}>
                       <View style={styles.orderTopRow}>
-                        <View>
-                          <Text variant="labelSmall" style={{ color: '#0F766E', fontWeight: '800' }}>
-                            ORDER #{oid} • {order?.date ? new Date(order.date).toLocaleDateString() : 'Today'}
+                        <View style={{ flex: 1 }}>
+                          <Text variant="labelSmall" style={{ color: theme.colors.primary, fontWeight: '700' }}>
+                            #{oid} • {order?.date ? new Date(order.date).toLocaleDateString() : 'Today'}
                           </Text>
-                          <Text variant="titleMedium" style={{ fontWeight: '900', marginTop: 2 }}>
-                            {orderItems.length} {orderItems.length === 1 ? 'Item' : 'Items'} • ${orderTotal.toFixed(2)}
+                          <Text variant="titleSmall" style={{ fontWeight: '800', marginTop: 2 }}>
+                            {orderItems.length} {orderItems.length === 1 ? 'item' : 'items'} • ${orderTotal.toFixed(2)}
                           </Text>
                         </View>
 
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                          <View style={styles.statusPill}>
-                            <Icon source="truck-fast-outline" size={14} color="#0F766E" />
-                            <Text style={{ color: '#0F766E', fontWeight: '800', fontSize: 11 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <View style={[styles.statusPill, { backgroundColor: theme.colors.primaryContainer }]}>
+                            <Text style={{ color: theme.colors.primary, fontWeight: '700', fontSize: 11 }}>
                               {statusLabel}
                             </Text>
                           </View>
                           <Icon
                             source={isExpanded ? 'chevron-up' : 'chevron-down'}
-                            size={20}
+                            size={18}
                             color={theme.colors.onSurfaceVariant}
                           />
                         </View>
                       </View>
-
-                      {/* 3-Step Visual Progress Bar */}
-                      <View style={styles.timelineRow}>
-                        <View style={[styles.stepDot, { backgroundColor: '#0F766E' }]} />
-                        <View style={[styles.stepLine, { backgroundColor: '#0F766E' }]} />
-                        <View style={[styles.stepDot, { backgroundColor: '#0F766E' }]} />
-                        <View style={[styles.stepLine, { backgroundColor: '#CBD5E1' }]} />
-                        <View style={[styles.stepDot, { backgroundColor: '#CBD5E1' }]} />
-                      </View>
                     </Pressable>
 
                     {isExpanded && (
-                      <View style={{ marginTop: 12 }}>
-                        <Divider style={{ marginBottom: 10 }} />
+                      <View style={{ marginTop: 10 }}>
+                        <Divider style={{ marginBottom: 8 }} />
                         {orderItems.map((entry: any, iIdx: number) => {
                           const p = entry.product || entry;
                           return (
                             <View key={`${oid}-item-${iIdx}`} style={styles.receiptItemRow}>
-                              <Text variant="bodySmall" style={{ flex: 1, fontWeight: '600' }}>
-                                {entry.quantity || 1}x {p?.title || 'Marketplace Item'}
+                              <Text variant="bodySmall" style={{ flex: 1 }}>
+                                {entry.quantity || 1}x {p?.title || 'Item'}
                               </Text>
-                              <Text variant="labelMedium" style={{ fontWeight: '800' }}>
+                              <Text variant="labelMedium" style={{ fontWeight: '700' }}>
                                 ${Number((p?.price || 0) * (entry.quantity || 1)).toFixed(2)}
                               </Text>
                             </View>
                           );
                         })}
 
-                        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 12, gap: 8 }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 10 }}>
                           <Button
-                            mode="contained"
+                            mode="contained-tonal"
                             compact
                             icon="refresh"
-                            buttonColor="#0F766E"
                             onPress={() => handleReorder(order)}
                           >
-                            Reorder All
+                            Reorder Items
                           </Button>
                         </View>
                       </View>
@@ -328,39 +343,37 @@ export default function ProfileScreen() {
         </Surface>
       </ScrollView>
 
-      {/* Edit Delivery & Contact Modal */}
       <Portal>
         <Modal
           visible={editModal}
           onDismiss={() => setEditModal(false)}
           contentContainerStyle={[styles.editModal, { backgroundColor: theme.colors.surface }]}
         >
-          <Text variant="titleLarge" style={{ fontWeight: '900', marginBottom: 12 }}>
-            Update Delivery Preferences
+          <Text variant="titleMedium" style={{ fontWeight: '800', marginBottom: 12 }}>
+            Edit Delivery Details
           </Text>
           <TextInput
             mode="outlined"
-            label="Default Shipping Hub"
+            label="City / Region"
             value={shippingCity}
             onChangeText={setShippingCity}
             style={{ marginBottom: 10 }}
           />
           <TextInput
             mode="outlined"
-            label="SMS Tracking Number"
+            label="Contact Number"
             value={phoneNum}
             onChangeText={setPhoneNum}
             style={{ marginBottom: 14 }}
           />
           <Button
             mode="contained"
-            buttonColor="#0F766E"
             onPress={() => {
               setEditModal(false);
-              setSnackbarMsg('Delivery profile updated!');
+              setSnackbarMsg('Saved delivery details!');
             }}
           >
-            Save Preferences
+            Save
           </Button>
         </Modal>
       </Portal>
@@ -373,30 +386,28 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  vipCard: {
-    backgroundColor: '#0F172A',
-    borderRadius: 24,
-    padding: 20,
+  memberCard: {
+    borderRadius: 20,
+    padding: 16,
   },
-  vipTop: {
+  memberTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    flexWrap: 'wrap',
-    gap: 10,
+    alignItems: 'center',
+    gap: 8,
   },
   avatarImg: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    borderWidth: 2,
-    borderColor: '#2DD4BF',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: '#A7C4D4',
   },
   avatarFallback: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#2DD4BF',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#DCE7EE',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -404,83 +415,53 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(251, 191, 36, 0.14)',
+    backgroundColor: 'rgba(226, 210, 181, 0.16)',
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 2,
     borderRadius: 999,
     alignSelf: 'flex-start',
   },
-  vipMetaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
   statBox: {
-    width: '48%',
-    borderRadius: 18,
-    padding: 14,
+    flex: 1,
+    borderRadius: 16,
+    padding: 12,
+    minHeight: 88,
+    justifyContent: 'center',
   },
   ordersPanel: {
-    borderRadius: 24,
-    padding: 18,
-  },
-  ordersHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 10,
+    borderRadius: 20,
+    padding: 16,
   },
   emptyOrders: {
-    paddingVertical: 36,
+    paddingVertical: 28,
     alignItems: 'center',
   },
   orderCard: {
-    borderRadius: 18,
-    padding: 14,
-    borderWidth: 1.5,
+    borderRadius: 14,
+    padding: 12,
+    borderWidth: 1,
   },
   orderTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    flexWrap: 'wrap',
     gap: 8,
   },
   statusPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#CCFBF1',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderRadius: 999,
-  },
-  timelineRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  stepDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  stepLine: {
-    flex: 1,
-    height: 3,
   },
   receiptItemRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 4,
+    paddingVertical: 3,
   },
   editModal: {
     margin: 16,
-    padding: 20,
-    borderRadius: 24,
-    maxWidth: 440,
+    padding: 18,
+    borderRadius: 20,
+    maxWidth: 420,
     width: '92%',
     alignSelf: 'center',
   },

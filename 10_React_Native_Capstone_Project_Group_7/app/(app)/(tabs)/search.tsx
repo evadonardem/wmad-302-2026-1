@@ -186,7 +186,7 @@ export default function SearchScreen() {
 
         {loading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color="#0F766E" />
+            <ActivityIndicator size="large" color="#3B6E8C" />
           </View>
         ) : sortedResults.length === 0 ? (
           <View style={styles.center}>
@@ -242,7 +242,7 @@ export default function SearchScreen() {
                           <Icon
                             source={wishlisted ? 'heart' : 'heart-outline'}
                             size={17}
-                            color={wishlisted ? '#0F766E' : '#4B5563'}
+                            color={wishlisted ? '#3B6E8C' : '#4B5563'}
                           />
                         </TouchableOpacity>
                       </View>
@@ -250,7 +250,7 @@ export default function SearchScreen() {
                         <Text variant="labelLarge" numberOfLines={2} style={{ minHeight: 36, fontWeight: '700' }}>
                           {product.title}
                         </Text>
-                        <Text variant="titleMedium" style={{ color: '#0F766E', fontWeight: '900', marginTop: 4 }}>
+                        <Text variant="titleMedium" style={{ color: '#3B6E8C', fontWeight: '900', marginTop: 4 }}>
                           ${discounted.toFixed(2)}
                         </Text>
                       </View>
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 8,
-    backgroundColor: '#0F766E',
+    backgroundColor: '#3B6E8C',
     color: '#FFFFFF',
     fontWeight: '800',
   },

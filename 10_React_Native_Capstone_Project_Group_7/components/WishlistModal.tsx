@@ -73,7 +73,7 @@ export function WishlistModal({ visible, onDismiss }: Props) {
       >
         <View style={styles.header}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Icon source="heart-multiple" size={24} color="#0F766E" />
+            <Icon source="heart-multiple" size={24} color="#3B6E8C" />
             <View>
               <Text variant="titleLarge" style={{ fontWeight: '900' }}>
                 Saved Wishlist Board
@@ -88,7 +88,7 @@ export function WishlistModal({ visible, onDismiss }: Props) {
 
         {loading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color="#0F766E" />
+            <ActivityIndicator size="large" color="#3B6E8C" />
           </View>
         ) : items.length === 0 ? (
           <View style={styles.center}>
@@ -116,14 +116,14 @@ export function WishlistModal({ visible, onDismiss }: Props) {
                       <Text variant="titleSmall" numberOfLines={1} style={{ fontWeight: '700' }}>
                         {item.title}
                       </Text>
-                      <Text variant="labelLarge" style={{ color: '#0F766E', fontWeight: '900' }}>
+                      <Text variant="labelLarge" style={{ color: '#3B6E8C', fontWeight: '900' }}>
                         ${salePrice.toFixed(2)}
                       </Text>
                     </View>
                     <Button
                       mode="contained"
                       compact
-                      buttonColor="#0F766E"
+                      buttonColor="#3B6E8C"
                       onPress={() => {
                         addToCart(item, 1);
                         toggleWishlist?.(item.id);
@@ -144,7 +144,7 @@ export function WishlistModal({ visible, onDismiss }: Props) {
             <Button
               mode="contained"
               icon="cart-arrow-down"
-              buttonColor="#0F172A"
+              buttonColor="#2E4352"
               onPress={handleMoveAllToCart}
             >
               Move All {items.length} Items to Cart (${totalBoardValue.toFixed(2)})

@@ -22,11 +22,11 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 import { WishlistModal } from '@/components/WishlistModal';
 
 const NAV_ITEMS = [
-  { name: 'home', label: 'Discover', icon: 'compass-rose', path: '/(app)/(tabs)/home' },
-  { name: 'categories', label: 'Collections', icon: 'view-grid-outline', path: '/(app)/(tabs)/categories' },
+  { name: 'home', label: 'Shop', icon: 'storefront-outline', path: '/(app)/(tabs)/home' },
+  { name: 'categories', label: 'Explore', icon: 'view-grid-outline', path: '/(app)/(tabs)/categories' },
   { name: 'search', label: 'Search', icon: 'magnify', path: '/(app)/(tabs)/search' },
   { name: 'cart', label: 'Bag', icon: 'shopping-outline', path: '/(app)/(tabs)/cart' },
-  { name: 'profile', label: 'Account', icon: 'account-circle-outline', path: '/(app)/(tabs)/profile' },
+  { name: 'profile', label: 'Profile', icon: 'account-outline', path: '/(app)/(tabs)/profile' },
 ] as const;
 
 const BUDGET_CAPS = [null, 100, 250, 500] as const;
@@ -36,7 +36,7 @@ function TopCommandShell() {
   const router = useRouter();
   const pathname = usePathname();
   const { width } = useWindowDimensions();
-  const isWide = width >= 900;
+  const isWide = width >= 860;
 
   const { totals } = useCart();
   const { user, logout } = useAuth();
@@ -74,15 +74,14 @@ function TopCommandShell() {
         },
       ]}
     >
-      {/* Top Bar */}
+      {/* Compact Row 1: Fits cleanly inside 375px-412px phone screens */}
       <View style={styles.topRow}>
-        {/* Left: Drawer Trigger (Mobile) + Brand Mark */}
         <View style={styles.leftGroup}>
           {!isWide && (
             <IconButton
               icon="menu"
-              size={22}
-              style={{ margin: 0 }}
+              size={20}
+              style={{ margin: 0, width: 32, height: 32 }}
               onPress={() => setDrawerOpen(true)}
             />
           )}
@@ -90,23 +89,17 @@ function TopCommandShell() {
             style={styles.brand}
             onPress={() => router.push('/(app)/(tabs)/home')}
           >
-            <View style={styles.brandIcon}>
-              <Icon source="diamond-stone" size={16} color="#FFFFFF" />
+            <View style={[styles.brandIcon, { backgroundColor: theme.colors.primary }]}>
+              <Icon source="shopping" size={14} color="#F8FAFC" />
             </View>
-            <Text variant="titleMedium" style={{ fontWeight: '900', letterSpacing: -0.4 }}>
-              Aether<Text style={{ color: '#0F766E' }}>Market</Text>
+            <Text variant="titleSmall" style={{ fontWeight: '800', color: theme.colors.onSurface }}>
+              Aether<Text style={{ color: theme.colors.primary }}>Shop</Text>
             </Text>
           </Pressable>
         </View>
 
-        {/* Center: Desktop Segmented Navigation */}
         {isWide && (
-          <View
-            style={[
-              styles.desktopSegment,
-              { backgroundColor: theme.colors.surfaceVariant },
-            ]}
-          >
+          <View style={[styles.desktopSegment, { backgroundColor: theme.colors.surfaceVariant }]}>
             {NAV_ITEMS.map((item) => {
               const active = pathname.includes(`/${item.name}`);
               return (
@@ -115,19 +108,19 @@ function TopCommandShell() {
                   onPress={() => router.push(item.path as any)}
                   style={[
                     styles.segmentBtn,
-                    active && { backgroundColor: '#0F172A' },
+                    active && { backgroundColor: theme.colors.primary },
                   ]}
                 >
                   <Icon
                     source={item.icon}
-                    size={16}
-                    color={active ? '#2DD4BF' : theme.colors.onSurfaceVariant}
+                    size={15}
+                    color={active ? '#F8FAFC' : theme.colors.onSurfaceVariant}
                   />
                   <Text
                     variant="labelMedium"
                     style={{
-                      fontWeight: active ? '800' : '600',
-                      color: active ? '#FFFFFF' : theme.colors.onSurface,
+                      fontWeight: active ? '700' : '600',
+                      color: active ? '#F8FAFC' : theme.colors.onSurface,
                     }}
                   >
                     {item.label}
@@ -138,7 +131,6 @@ function TopCommandShell() {
           </View>
         )}
 
-        {/* Right: Smart Budget Guard + Wishlist + Live Bag + Theme */}
         <View style={styles.rightGroup}>
           <Pressable
             onPress={() => setBudgetIdx((i) => (i + 1) % BUDGET_CAPS.length)}
@@ -146,27 +138,27 @@ function TopCommandShell() {
               styles.utilityChip,
               {
                 backgroundColor: overBudget
-                  ? '#FEE2E2'
+                  ? '#F8D7DA'
                   : activeBudget
-                  ? '#CCFBF1'
+                  ? theme.colors.primaryContainer
                   : theme.colors.surfaceVariant,
               },
             ]}
           >
             <Icon
-              source="shield-check"
+              source="shield-check-outline"
               size={14}
-              color={overBudget ? '#DC2626' : '#0F766E'}
+              color={overBudget ? '#B94A48' : theme.colors.primary}
             />
             <Text
               variant="labelSmall"
               style={{
-                fontWeight: '800',
+                fontWeight: '700',
                 fontSize: 11,
-                color: overBudget ? '#DC2626' : '#0F766E',
+                color: overBudget ? '#B94A48' : theme.colors.primary,
               }}
             >
-              {activeBudget ? `$${activeBudget}` : 'Guard'}
+              {activeBudget ? `$${activeBudget}` : 'Limit'}
             </Text>
           </Pressable>
 
@@ -174,32 +166,32 @@ function TopCommandShell() {
             onPress={() => setWishlistOpen(true)}
             style={[styles.utilityChip, { backgroundColor: theme.colors.surfaceVariant }]}
           >
-            <Icon source="heart" size={14} color="#D97706" />
-            <Text variant="labelSmall" style={{ fontWeight: '800', fontSize: 11 }}>
+            <Icon source="heart-outline" size={14} color={theme.colors.secondary} />
+            <Text variant="labelSmall" style={{ fontWeight: '700', fontSize: 11 }}>
               {wishlist.length}
             </Text>
           </Pressable>
 
           <Pressable
             onPress={() => router.push('/(app)/(tabs)/cart')}
-            style={styles.bagBtn}
+            style={[styles.bagBtn, { backgroundColor: theme.colors.primary }]}
           >
-            <Icon source="shopping" size={15} color="#FFFFFF" />
-            <Text variant="labelSmall" style={{ color: '#FFFFFF', fontWeight: '900' }}>
+            <Icon source="shopping-outline" size={14} color="#F8FAFC" />
+            <Text variant="labelSmall" style={{ color: '#F8FAFC', fontWeight: '800', fontSize: 11 }}>
               {cartQty} • ${cartTotal.toFixed(0)}
             </Text>
           </Pressable>
 
           <IconButton
             icon={isDarkMode ? 'white-balance-sunny' : 'moon-waning-crescent'}
-            size={18}
-            style={{ margin: 0, width: 30, height: 30 }}
+            size={16}
+            style={{ margin: 0, width: 28, height: 28 }}
             onPress={toggleDarkMode}
           />
         </View>
       </View>
 
-      {/* Mobile Top Pill Strip (Replaces Bottom Tab Bar!) */}
+      {/* Compact Row 2: Mobile Navigation Strip (fits comfortably without cutting off) */}
       {!isWide && (
         <ScrollView
           horizontal
@@ -215,20 +207,22 @@ function TopCommandShell() {
                 style={[
                   styles.mobilePill,
                   {
-                    backgroundColor: active ? '#0F766E' : theme.colors.surfaceVariant,
+                    backgroundColor: active
+                      ? theme.colors.primary
+                      : theme.colors.surfaceVariant,
                   },
                 ]}
               >
                 <Icon
                   source={item.icon}
-                  size={15}
-                  color={active ? '#FFFFFF' : theme.colors.onSurfaceVariant}
+                  size={14}
+                  color={active ? '#F8FAFC' : theme.colors.onSurfaceVariant}
                 />
                 <Text
                   variant="labelSmall"
                   style={{
-                    fontWeight: active ? '800' : '600',
-                    color: active ? '#FFFFFF' : theme.colors.onSurface,
+                    fontWeight: active ? '700' : '600',
+                    color: active ? '#F8FAFC' : theme.colors.onSurface,
                   }}
                 >
                   {item.label}
@@ -239,20 +233,19 @@ function TopCommandShell() {
         </ScrollView>
       )}
 
-      {/* Smart Budget Progress Line */}
       {activeBudget !== null && (
         <View style={styles.budgetBar}>
           <View
             style={{
               height: '100%',
               width: `${Math.min(100, Math.round(budgetRatio * 100))}%`,
-              backgroundColor: overBudget ? '#DC2626' : '#0F766E',
+              backgroundColor: overBudget ? '#B94A48' : theme.colors.primary,
             }}
           />
         </View>
       )}
 
-      {/* Side Navigation Drawer Modal */}
+      {/* Slide-out Side Drawer */}
       <Portal>
         <Modal
           visible={drawerOpen}
@@ -264,21 +257,21 @@ function TopCommandShell() {
         >
           <View style={styles.drawerHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={styles.avatarCircle}>
-                <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 16 }}>
+              <View style={[styles.avatarCircle, { backgroundColor: theme.colors.primary }]}>
+                <Text style={{ color: '#F8FAFC', fontWeight: '800', fontSize: 15 }}>
                   {(user?.firstName?.[0] || 'M').toUpperCase()}
                 </Text>
               </View>
               <View>
-                <Text variant="titleMedium" style={{ fontWeight: '900' }}>
-                  {user ? `${user.firstName} ${user.lastName}` : 'VIP Member'}
+                <Text variant="titleSmall" style={{ fontWeight: '800' }}>
+                  {user ? `${user.firstName} ${user.lastName}` : 'Member'}
                 </Text>
-                <Text variant="labelSmall" style={{ color: '#0F766E', fontWeight: '700' }}>
-                  Aether Emerald Tier
+                <Text variant="labelSmall" style={{ color: theme.colors.primary }}>
+                  Standard Member
                 </Text>
               </View>
             </View>
-            <IconButton icon="close" size={20} onPress={() => setDrawerOpen(false)} />
+            <IconButton icon="close" size={18} onPress={() => setDrawerOpen(false)} />
           </View>
 
           <Divider style={{ marginVertical: 10 }} />
@@ -294,19 +287,19 @@ function TopCommandShell() {
                 }}
                 style={[
                   styles.drawerLink,
-                  active && { backgroundColor: '#CCFBF1' },
+                  active && { backgroundColor: theme.colors.primaryContainer },
                 ]}
               >
                 <Icon
                   source={item.icon}
-                  size={20}
-                  color={active ? '#0F766E' : theme.colors.onSurfaceVariant}
+                  size={18}
+                  color={active ? theme.colors.primary : theme.colors.onSurfaceVariant}
                 />
                 <Text
-                  variant="titleSmall"
+                  variant="bodyMedium"
                   style={{
-                    fontWeight: active ? '800' : '600',
-                    color: active ? '#0F766E' : theme.colors.onSurface,
+                    fontWeight: active ? '700' : '500',
+                    color: active ? theme.colors.primary : theme.colors.onSurface,
                   }}
                 >
                   {item.label}
@@ -315,7 +308,7 @@ function TopCommandShell() {
             );
           })}
 
-          <Divider style={{ marginVertical: 12 }} />
+          <Divider style={{ marginVertical: 10 }} />
 
           <Pressable
             onPress={() => {
@@ -324,8 +317,8 @@ function TopCommandShell() {
             }}
             style={styles.drawerLink}
           >
-            <Icon source="logout" size={20} color="#DC2626" />
-            <Text variant="titleSmall" style={{ color: '#DC2626', fontWeight: '700' }}>
+            <Icon source="logout" size={18} color="#B94A48" />
+            <Text variant="bodyMedium" style={{ color: '#B94A48', fontWeight: '600' }}>
               Sign Out
             </Text>
           </Pressable>
@@ -362,35 +355,34 @@ export default function AppTabsLayout() {
 const styles = StyleSheet.create({
   shellWrapper: {
     borderBottomWidth: 1,
-    paddingTop: 8,
+    paddingTop: 6,
     paddingBottom: 8,
     zIndex: 40,
   },
   topRow: {
-    maxWidth: 1320,
+    maxWidth: 1280,
     width: '100%',
     alignSelf: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: 4,
   },
   leftGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 2,
   },
   brand: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   brandIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 10,
-    backgroundColor: '#0F766E',
+    width: 26,
+    height: 26,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -405,57 +397,56 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: 999,
   },
   rightGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 4,
   },
   utilityChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 6,
+    gap: 3,
+    paddingHorizontal: 7,
+    paddingVertical: 5,
     borderRadius: 999,
   },
   bagBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#0F766E',
-    paddingHorizontal: 11,
-    paddingVertical: 6,
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
     borderRadius: 999,
   },
   mobilePillStrip: {
-    paddingHorizontal: 14,
-    paddingTop: 8,
-    gap: 8,
+    paddingHorizontal: 10,
+    paddingTop: 6,
+    gap: 6,
   },
   mobilePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 999,
   },
   budgetBar: {
     height: 3,
-    backgroundColor: 'rgba(15, 118, 110, 0.12)',
+    backgroundColor: 'rgba(59, 110, 140, 0.15)',
     marginTop: 6,
   },
   drawerSheet: {
     marginLeft: 12,
     marginRight: 'auto',
-    width: 280,
-    maxWidth: '82%',
-    borderRadius: 24,
-    padding: 18,
+    width: 260,
+    maxWidth: '80%',
+    borderRadius: 20,
+    padding: 16,
   },
   drawerHeader: {
     flexDirection: 'row',
@@ -463,19 +454,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#0F766E',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
   },
   drawerLink: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 11,
-    paddingHorizontal: 12,
-    borderRadius: 14,
+    gap: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 12,
   },
 });
