@@ -4,7 +4,7 @@
 - Due: 2026-10-31 (late penalty prorated daily: 12.5%/7 days, max 62.5%)
 - Verified via docker compose (Expo web, localhost:8081) + headless Playwright
   harness (all external API traffic mocked with fixtures — zero live calls)
-- Last evaluated: 2026-12-02T07:47:43+08:00
+- Last evaluated: 2026-12-10T16:22:25+08:00
 
 ## Summary
 
@@ -15,16 +15,19 @@
 | 07_React_Native_My_First_App_Carretero_Janily_II | 10 | 10 | 12 | 5 | 8 | 10 | 55 | 0 | 0% | 55 | no `?tags=` interpolation; no `/tags` endpoint |
 | 07_React_Native_My_First_App_David_Grace | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 0 | 0% | 60 | on time |
 | 07_React_Native_My_First_App_Dayaoen_Keziah | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 0 | 0% | 60 | on time |
+| 07_React_Native_My_First_App_Demis_Julie_Anne_Kate | 10 | 8 | 9.5 | 8.5 | 8 | 10 | 54 | 36.89 | 62.5% | 20.25 | dropdown picker instead of chips; tags not on mount |
 | 07_React_Native_My_First_App_Ente_Faith | 10 | 10 | 9 | 5 | 8 | 10 | 52 | 13.05 | 23.3% | 39.88 | dummyjson + hardcoded tags; late |
 | 07_React_Native_My_First_App_Fabro_Jonhel | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 0 | 0% | 60 | refresh/save work; harness timing flagged flip delay |
 | 07_React_Native_My_First_App_Guinid_EdgarJr | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 0 | 0% | 60 | on time |
 | 07_React_Native_My_First_App_Guminiguin_Joemer | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 0 | 0% | 60 | on time |
 | 07_React_Native_My_First_App_Icad_Jamiell | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 0 | 0% | 60 | on time |
 | 07_React_Native_My_First_App_Kila-an_Karyll | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 6.62 | 11.82% | 52.91 | late |
+| 07_React_Native_My_First_App_Lapas_Grylle | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 32.68 | 58.36% | 24.98 | complete; late |
 | 07_React_Native_My_First_App_Lawa_Elsa | 10 | 10 | 12 | 9 | 8 | 10 | 59 | 0 | 0% | 59 | prefetch races harness; 500 fallback not surfaced |
 | 07_React_Native_My_First_App_Lumang-ay_Ruel | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 8.84 | 15.79% | 50.53 | late |
 | 07_React_Native_My_First_App_Mendoza_Cheeyene | 10 | 10 | 12 | 10 | 4 | 3 | 49 | 0 | 0% | 49 | no favorites screen; broken createTheme; no tab icons |
 | 07_React_Native_My_First_App_Micael_Jessica_Angela | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 0 | 0% | 60 | on time |
+| 07_React_Native_My_First_App_Panpanico_Glen | 0 | 4 | 0 | 0 | 0.5 | 1.5 | 6 | 0 | 0% | 6 | starter skeleton; TODOs unimplemented |
 | 07_React_Native_My_First_App_Sibayan_Christine | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 0 | 0% | 60 | on time |
 | 07_React_Native_My_First_App_Sumerbang_Marvin | 10 | 10 | 12 | 10 | 8 | 10 | 60 | 0 | 0% | 60 | on time |
 
@@ -99,6 +102,20 @@
 - Submission commits: 2; first 2026-10-27T23:07:49+08:00, last 2026-10-29T21:51:56+08:00
 - Late penalty: 0 days → 0% → final 60/60
 - Remarks: complete; no deductions.
+
+### 07_React_Native_My_First_App_Demis_Julie_Anne_Kate
+
+- Harness: 45 passed / 5 failed (`artifacts/wmad-302-2026-1-07_React_Native_My_First_App_Submissions/07_React_Native_My_First_App_Demis_Julie_Anne_Kate/report.json`)
+- Docker: up ✅, HTTP 200 ✅
+- 1. Hooks & Refs: 10/10 — quote/tags/selectedTag state ✅, `selectTagRef` written by `chooseTag` ✅, loader reads `selectTagRef.current` via its default parameter (`loadRandomQuote(tag = selectTagRef.current)`; harness `static.ref_read_in_loader` false negative) ✅, root `isDarkMode` ✅
+- 2. Lifecycle: 8/10 — effect calls both loaders ✅, quote on mount ✅, no request loop ✅, clean console ✅; `life.tags_on_mount` ✗ — `getTags()` data is only rendered inside a dropdown `Modal`, so no filter chips appear on mount
+- 3. Mapping: 9.5/12 — text/author ✅, quote chips = `quote.tags` ✅, Next Quote replaces text ✅; `map.filter_chips_from_tags` half and `map.conditional_color` half — tags render as selectable dropdown menu items (with active styling) rather than inline filter chips
+- 4. Async: 8.5/10 — quote GET ✅, `/tags` GET ✅, 500 fallback ✅, axios + try/catch + payload mapping ✅; `async.tags_param_interpolated` half — the service builds `?tags=` and `chooseTag` passes the tag, but the harness cannot click a chip in the dropdown
+- 5. Theme: 8/8 ✅ — `createTheme` mode, both providers, settings wiring, computed colour flip, 375 px ok
+- 6. Tabs & Favorites: 10/10 ✅ — 3 tabs + icons, heart saves/routes, list maps text/author
+- Submission commit: 1 student commit 2026-12-07T21:21:49+08:00
+- Late penalty: 36.89 days → 62.5% → final 20.25/60
+- Remarks: working data flow, but the filter UI is a modal dropdown instead of inline chips, so tags don't populate on mount and the chip-colour / `?tags=` behaviour is unobservable to the harness (`life.tags_on_mount`, `map.filter_chips_from_tags`, `map.conditional_color`, `async.tags_param_interpolated`). Submission is 36.89 days late, hitting the 62.5% cap.
 
 ### 07_React_Native_My_First_App_Ente_Faith
 
@@ -184,6 +201,20 @@
 - Late penalty: 6.62 days → 11.82% → final 52.91/60
 - Remarks: complete but submitted 6.62 days after the deadline.
 
+### 07_React_Native_My_First_App_Lapas_Grylle
+
+- Harness: 50 passed / 0 failed (`artifacts/wmad-302-2026-1-07_React_Native_My_First_App_Submissions/07_React_Native_My_First_App_Lapas_Grylle/report.json`)
+- Docker: up ✅, HTTP 200 ✅
+- 1. Hooks & Refs: 10/10 — quote/tags/selectedTag state ✅, `selectTagRef` written in filter handlers and read by the loader ✅, root `isDarkMode` ✅
+- 2. Lifecycle: 10/10 — mount effect calls both loaders ✅, fixture quote + 7 tags render on mount ✅, no request loop ✅, clean console ✅
+- 3. Mapping: 12/12 — text/author ✅, quote chips = `quote.tags` ✅, filter chips from `getTags()` ✅, conditional chip colour ✅, Next Quote replaces text ✅
+- 4. Async: 10/10 — quote GET ✅, `?tags=<tag>` captured ✅, `/tags` ✅, 500 fallback ✅, axios + try/catch + payload mapping ✅
+- 5. Theme: 8/8 ✅ — `createTheme({ palette: { mode } })`, both providers, settings row wiring, computed colour flip, 375 px ok
+- 6. Tabs & Favorites: 10/10 ✅ — 3 tabs + icons, heart saves, routes to Favorites, list maps text/author
+- Submission commits: 4; first 2026-11-10T19:31:31+08:00, last 2026-12-03T16:24:05+08:00
+- Late penalty: 32.68 days → 58.36% → final 24.98/60
+- Remarks: complete implementation, no functional deductions. (First harness attempt hit a transient build/port conflict and loaded a stale container; clean re-run scored 50/50.) Submission is 32.68 days late.
+
 ### 07_React_Native_My_First_App_Lawa_Elsa
 
 - Harness: 43 passed / 7 failed (`artifacts/wmad-302-2026-1-07_React_Native_My_First_App_Submissions/07_React_Native_My_First_App_Lawa_Elsa/report.json`)
@@ -239,6 +270,20 @@
 - Submission commits: 2; first 2026-10-24T12:19:22+08:00, last 2026-10-24T16:48:38+08:00
 - Late penalty: 0 days → 0% → final 60/60
 - Remarks: complete; no deductions.
+
+### 07_React_Native_My_First_App_Panpanico_Glen
+
+- Harness: 16 passed / 34 failed (`artifacts/wmad-302-2026-1-07_React_Native_My_First_App_Submissions/07_React_Native_My_First_App_Panpanico_Glen/report.json`)
+- Docker: up ✅, HTTP 200 ✅
+- 1. Hooks & Refs: 0/10 — no quote/tags/selectedTag state, no `useRef`, no root `isDarkMode`; TODOs 1–2/14 untouched
+- 2. Lifecycle: 4/10 — `useEffect([])` present ✅, no request loop ✅, clean console ✅; the effect calls neither loader, so quote and tags never populate (`life.effect_calls_loaders`, `life.quote_on_mount`, `life.tags_on_mount` ✗)
+- 3. Mapping: 0/12 — quote text/author, quote chips, and filter chips are all still TODO comments; only the static `""` block, `any` chip, and Next Quote skeleton render
+- 4. Async: 0/10 — `quoteService` has no `axios.get`, no `?tags=` interpolation, no `/tags` call; the catch returns `{}`. (Harness `async.error_fallback` passes vacuously because the card was always empty.)
+- 5. Theme: 0.5/8 — 375 px responsive ✅; no `createTheme` mode mapping, no providers, no settings rows, no toggle (`static.theme_factory_mode`, `static.theme_providers`, `settings.actions_rendered`, `theme.toggle_changes_theme` ✗)
+- 6. Tabs & Favorites: 1.5/10 — 3 default tabs render ✅; no `tabBarIcon` entries, Favorites list and heart action are TODO stubs
+- Submission commit: 1 student commit 2026-10-24T13:49:03+08:00 (on time)
+- Late penalty: 0 days → 0% → final 6/60
+- Remarks: submission is effectively the untouched StarterKit skeleton — all TODO tasks are unimplemented. Only the default tab bar, empty card, and 375 px layout are creditable.
 
 ### 07_React_Native_My_First_App_Sibayan_Christine
 
