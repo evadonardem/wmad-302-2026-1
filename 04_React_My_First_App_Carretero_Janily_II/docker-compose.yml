@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8004:5173"
+    volumes:
+      - .:/app
+    stdin_open: true
+    tty: true
+    command: sh -c "npm install && npm run dev -- --host"
