@@ -2,7 +2,7 @@
 
 - Rubric: 3 modules × 10 pts = 30 pts
 - Due: 2026-09-04 23:59:59 PHT (late penalty prorated daily: 12.5%/7 days, max 62.5%)
-- Last evaluated: 2026-10-15T01:28:46+08:00
+- Last evaluated: 2026-12-14T13:43:25+08:00
 
 ## Summary
 
@@ -16,12 +16,16 @@
 | 02_JS_Fundamentals_Part2_Ebanio_Jessica | 10 | 10 | 10 | 30 | 6.3013 | 11.25% | 26.63 | late (date via --follow fallback) |
 | 02_JS_Fundamentals_Part2_Fabro_Jonhel | 10 | 10 | 10 | 30 | 8.9257 | 15.94% | 25.22 | late |
 | 02_JS_Fundamentals_Part2_Guinid_EdgarJr | 9 | 10 | 10 | 29 | 0 | 0% | 29 | on time; M1 else-branch over-counts delayed |
+| 02_JS_Fundamentals_Part2_Guminiguin_Joemer | 10 | 10 | 10 | 30 | 35.9657 | 62.5% | 11.25 | late (capped) |
 | 02_JS_Fundamentals_Part2_Icad_Jamiell | 8 | 10 | 10 | 28 | 0 | 0% | 28 | on time; M1 label + else-branch deviations |
+| 02_JS_Fundamentals_Part2_Kila-an_Karyll | 10 | 10 | 7 | 27 | 37.0442 | 62.5% | 10.13 | late (capped); M3 undeclared `isValid` breaks card/reset |
+| 02_JS_Fundamentals_Part2_Lapas_Grylle | 10 | 10 | 10 | 30 | 35.8322 | 62.5% | 11.25 | late (capped) |
 | 02_JS_Fundamentals_Part2_Lawa_Elsa | 10 | 10 | 10 | 30 | 0 | 0% | 30 | on time (date via --follow fallback) |
 | 02_JS_Fundamentals_Part2_Lumang-ay_Ruel | 10 | 10 | 10 | 30 | 0 | 0% | 30 | on time |
 | 02_JS_Fundamentals_Part2_Mendoza_Cheeyene | 7 | 10 | 8 | 25 | 34.4842 | 61.58% | 9.61 | late; M1 bare labels, M3 wrong card markup |
 | 02_JS_Fundamentals_Part2_Micael_Jessica_Angela | 10 | 10 | 10 | 30 | 30.4088 | 54.3% | 13.71 | late |
 | 02_JS_Fundamentals_Part2_Panpanico_Glen | 7 | 6 | 6 | 19 | 0 | 0% | 19 | on time; M1 bare labels, M2 wrong dataset key, M3 no trim |
+| 02_JS_Fundamentals_Part2_Pedro_Riden | 10 | 10 | 10 | 30 | 35.5289 | 62.5% | 11.25 | late (capped) |
 | 02_JS_Fundamentals_Part2_Sibayan_Christine | 8 | 10 | 10 | 28 | 0 | 0% | 28 | on time; M1 label + else-branch deviations |
 | 02_JS_Fundamentals_Part2_Sumerbang_Marvin | 10 | 10 | 10 | 30 | 0 | 0% | 30 | on time |
 
@@ -99,6 +103,15 @@
 - Late penalty: 0% → final 29/30
 - Remarks: base files unmodified
 
+### 02_JS_Fundamentals_Part2_Guminiguin_Joemer
+- Harness: m1 3/3, m2 5/5, m3 9/9 checks pass (harness v1.1.0)
+- M1: 10 — click-time loop over `#route-list li`; `dataset.status` active/delayed with `else if`; exact `Active Routes: X` / `Delayed/Full: Y` labels
+- M2: 10 — single delegated listener, `closest('button')` early exit, `Number(dataset.amount)`, clear resets to 0, `₱XX.XX` format
+- M3: 10 — `preventDefault()`, trimmed name ≥5, purok required, both errors cleared, exact `.resident-card` / `h3 🏛️ Barangay Resident Card` / `<strong>Name:</strong>` / `<strong>Zone:</strong>` structure, reset on success
+- Submission commit: 0d310c46 (2026-10-10T23:10:37+08:00, author 2025-1-0322guminiguin-lgtm <2025-1-0322.guminiguin@kcp.edu.ph>)
+- Late penalty: 35.9657 days × 12.5%/7 = 64.22% → capped at 62.5% → final 11.25/30
+- Remarks: base files content unmodified (index.html/main.js/package.json carry CRLF line endings only); no anomalies
+
 ### 02_JS_Fundamentals_Part2_Icad_Jamiell
 - Harness: m1 0/3, m2 5/5, m3 9/9 checks pass (harness v1.1.0)
 - M1: 8 — counting uses `else` → any non-`active` li counted as delayed (dynamic/repeat fail) → C2 half (1); `#stat-delayed` label reads `"Delayed Routes: X"` instead of `"Delayed/Full: X"` (active label correct) → C3 half (1.5); C1/C4 full → 7.5, rounds up to 8
@@ -107,6 +120,24 @@
 - Submission commit: 760d91e4 (2026-08-29T18:11:36+08:00, author Jamiell <icajamiell74@gmail.com>)
 - Late penalty: 0% → final 28/30
 - Remarks: base files unmodified
+
+### 02_JS_Fundamentals_Part2_Kila-an_Karyll
+- Harness: m1 3/3, m2 5/5, m3 3/10 checks pass (harness v1.1.0); `m3.runtime_exception` = `ReferenceError: isValid is not defined`
+- M1: 10 — click-time counting via `getAttribute('data-status')` with `else if`; exact `Active Routes: X` / `Delayed/Full: Y` labels
+- M2: 10 — single delegated listener, `closest('button')` early exit, `parseFloat(dataset.amount)` (equivalent to Number), clear resets to 0, `₱XX.XX`
+- M3: 7 — `isValid` is never declared, so every submit throws before the purok check/card/reset. C1 full (`preventDefault()` runs); C2 full (trim + ≥5 name error displays); C3 half (purok error only shows when name is valid; empty submit leaves `#err-purok` blank); C4 half (`.resident-card`/`h3`/`<strong>Name:</strong>`/`<strong>Zone:</strong>` present but heading emoji is `🏘` not `🏛️`, and it never renders because the handler throws); C5 half (form reset unreachable) → 2+2+1+1+1 = 7
+- Submission commit: c753981d (2026-10-12T01:03:34+08:00, author Karyll Kila-an <kilaankaryll17@gmail.com>) — folder path carried only the maintainer move commit; the three Part 2 modules were committed under the StarterKit template path (777cd591d/c53de3532/c753981d), so the date is taken from those commits (latest module 03)
+- Late penalty: 37.0442 days × 12.5%/7 = 66.15% → capped at 62.5% → final 10.13/30
+- Remarks: base files unmodified; M3 broken by undeclared `isValid` (ReferenceError on every submit)
+
+### 02_JS_Fundamentals_Part2_Lapas_Grylle
+- Harness: m1 3/3, m2 5/5, m3 9/9 checks pass (harness v1.1.0)
+- M1: 10 — click-time counting via `dataset.status` with `else if`; exact labels
+- M2: 10 — single delegated listener, `closest('button')` early exit, `Number(dataset.amount)`, clear resets to 0, `₱XX.XX`
+- M3: 10 — `preventDefault()`, trimmed name ≥5, purok required, errors cleared in `else` branches, exact `.resident-card` / `h3 🏛️` / `<strong>Name:</strong>` / `<strong>Zone:</strong>` structure, reset on success
+- Submission commit: 0fe4e208 (2026-10-10T19:58:20+08:00, author Grylle Lapas <grymfln@gmail.com>)
+- Late penalty: 35.8322 days × 12.5%/7 = 63.99% → capped at 62.5% → final 11.25/30
+- Remarks: base files unmodified; no anomalies
 
 ### 02_JS_Fundamentals_Part2_Lawa_Elsa
 - Harness: m1 3/3, m2 5/5, m3 9/9 checks pass (harness v1.1.0)
@@ -152,6 +183,15 @@
 - Submission commit: d4be37a1 (2026-08-29T03:00:32-07:00 = 2026-08-29T18:00:32+08:00, author Asta1233 <glen.panpanico123@gmail.com>) — later commits on the folder are maintainer-only
 - Late penalty: 0% → final 19/30
 - Remarks: base files unmodified; multiple spec deviations across all three modules
+
+### 02_JS_Fundamentals_Part2_Pedro_Riden
+- Harness: m1 3/3, m2 5/5, m3 9/9 checks pass (harness v1.1.0)
+- M1: 10 — click-time counting via `getAttribute('data-status')` with `else if`; exact labels
+- M2: 10 — single delegated listener, `closest('button')` early exit, `Number(dataset.amount)`, clear resets to 0, `₱XX.XX`
+- M3: 10 — `preventDefault()`, trimmed name ≥5, purok required, both errors cleared, exact `.resident-card` / `h3 🏛️` / `<strong>Name:</strong>` / `<strong>Zone:</strong>` structure, reset on success
+- Submission commit: ac5ee739 (2026-10-10T12:41:35+08:00, author Pedro Riden <your_email@example.com>)
+- Late penalty: 35.5289 days × 12.5%/7 = 63.44% → capped at 62.5% → final 11.25/30
+- Remarks: base files content unmodified (index.html/main.js/package.json carry CRLF line endings only); no anomalies
 
 ### 02_JS_Fundamentals_Part2_Sibayan_Christine
 - Harness: m1 0/3, m2 5/5, m3 9/9 checks pass (harness v1.1.0)
