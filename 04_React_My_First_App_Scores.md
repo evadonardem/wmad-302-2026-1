@@ -4,7 +4,7 @@
 - Due: 2026-09-30 (late penalty prorated daily: 12.5%/7 days, max 62.5%)
 - Verified via docker compose (localhost:800N) + headless Playwright harness
   (all external API traffic mocked with fixtures — zero live calls)
-- Last evaluated: 2026-11-04T11:25:26+08:00
+- Last evaluated: 2026-12-14T16:58:07+08:00
 - Scoring: each rubric row full/half/zero from harness checks + code reading;
   section totals rounded to nearest integer (½ rounds up)
 
@@ -27,10 +27,15 @@
 | 04_React_My_First_App_Panpanico_Glen | 7 | 3 | 0 | 1 | 6 | 17 | 0 | 0% | 17 | mount crash; broken endpoint |
 | 04_React_My_First_App_Sibayan_Christine | 10 | 10 | 12 | 10 | 8 | 50 | 0 | 0% | 50 | on time; 39/39 |
 | 04_React_My_First_App_Sumerbang_Marvin | 10 | 10 | 12 | 10 | 8 | 50 | 0 | 0% | 50 | on time; 39/39 |
+| 04_React_My_First_App_Ebanio_Jessica | 10 | 10 | 12 | 10 | 8 | 50 | 16.43 | 29.33% | 35.34 | late 16.43 d; 38/39 |
+| 04_React_My_First_App_Ente_Faith | 0 | 2 | 0 | 0 | 1 | 3 | 0 | 0% | 3 | mostly untouched; broken theme actions; crashes on mount |
+| 04_React_My_First_App_Guminiguin_Joemer | 10 | 10 | 12 | 10 | 8 | 50 | 9.99 | 17.83% | 41.09 | late 9.99 d; 39/39 |
+| 04_React_My_First_App_Lapas_Grylle | 10 | 10 | 12 | 10 | 8 | 50 | 9.86 | 17.6% | 41.2 | late 9.86 d; 39/39 |
+| 04_React_My_First_App_Pedro_Riden | 10 | 10 | 12 | 10 | 8 | 50 | 16.42 | 29.32% | 35.34 | late 16.42 d; 39/39 |
 
-Class total: 691.18 / 750. 12 students at 50/50; 3 students with genuine
-rubric gaps (Icad, Micael, Panpanico); 2 late penalties applied (Dayaoen,
-Guinid).
+Class total: 847.15 / 1000. 16 students at 50/50; 4 students with genuine
+rubric gaps (Icad, Micael, Panpanico, Ente); 6 late penalties applied (Dayaoen,
+Ebanio, Guinid, Guminiguin, Lapas, Pedro).
 
 ## Details
 
@@ -228,3 +233,68 @@ Guinid).
 - Submission commit: 11ecda09 (2026-09-26T20:39:40+08:00); first 2026-09-26T10:18:19+08:00 (14 commits)
 - Late penalty: 0 days → 0% → final 50/50
 - Remarks: All 39 passed — most iterative student (14 commits, all same day, on time). `tooltipTitle` used → empty SpeedDial labels (no deduction).
+
+### 04_React_My_First_App_Ebanio_Jessica
+
+- Harness: 38 passed / 1 failed (`artifacts/wmad-302-2026-1-04_React_My_First_App_Submissions/04_React_My_First_App_Ebanio_Jessica/report.json`)
+- Docker: up ✅, HTTP 200 ✅
+- 1. Hooks & Refs: 10/10 — `quote`/`tags`/`selectedTag` states ✅, `useRef` ✅, `inputRef={selectTagRef}` bound ✅, App `isDarkMode` ✅
+- 2. Lifecycle: 10/10 — effect `[]` calls both loaders ✅; fixture quote + 8 select options on mount ✅; 2 quote GETs (no loop) ✅; no page errors ✅. The single `load.no_console_errors` flag is MUI's hidden-input null-value warning from the ref-only Select (template/MUI-drift class) — not docked
+- 3. Mapping: 12/12 — text/author ✅, chips = `quote.tags` (2) ✅, options from tags ✅, `color="success"` highlight ✅, Next Quote replacement ✅
+- 4. Async: 10/10 — quote GET captured ✅, `?tags=wisdom` interpolation ✅, `/tags` fetched ✅, 500 → fallback ✅, axios/try-catch/mapping ✅
+- 5. Theme: 8/8 — theme wiring ✅, SpeedDial toggle flipped background ✅, 375px ✅
+- Submission commit: 007f67456 (2026-10-17T10:12:43+08:00); first 2026-10-17T10:12:43+08:00 (1 student commit)
+- Late penalty: 16.43 days → 29.33% → final 35.34/50
+- Remarks: Clean implementation across all five categories. Only "failure" is a benign MUI warning (`value` prop null on Select's hidden input — student passes `defaultValue={null}`); behavior is fully correct. Consider `defaultValue=""` to silence it.
+
+### 04_React_My_First_App_Ente_Faith
+
+- Harness: 14 passed / 25 failed (`artifacts/wmad-302-2026-1-04_React_My_First_App_Submissions/04_React_My_First_App_Ente_Faith/report.json`)
+- Docker: up ✅, HTTP 200 ✅
+- 1. Hooks & Refs: 0/10 — all six static checks ❌; no `useState`/`useRef`/`inputRef` anywhere in `QuoteOfTheDay.jsx` (TODOs 1–2 untouched)
+- 2. Lifecycle: 2/10 — `effect_present` ✅ (1.5, template `useEffect([])`) + no student console errors (0.75); `effect_calls_loaders` ❌ (effect body empty), quote/tags never load (blank body), `no_request_loop` 0 (vacuous — zero requests, nothing to loop), `load.no_page_errors_final` ❌ — `ReferenceError: isDarkMode is not defined` → 2.25 → 2/10
+- 3. Mapping: 0/12 — 0 chips, 0 options, no text/author, no button; page renders blank (`Artifacts/.../01_initial.png`, `02_after_refresh.png`, `05_mobile_375.png` all empty)
+- 4. Async: 0/10 — no `axios.get`, endpoint is empty string, no requests captured; only the template's empty `try/catch` skeleton exists (TODOs 17–20 untouched)
+- 5. Theme: 1/8 — `app_actions` 0.5 (array with `onClick` partial attempt), `theme_provider` half 0.75 (import + empty `createTheme` stub, but no `<ThemeProvider>` in JSX); `theme_mode_param` ❌, `speeddial_map` ❌, toggle ❌, 375px 0 (harness "passes" only because the crashed page is blank — no real layout, so not credited) → 1.25 → 1/8
+- Submission commit: 2e50cafcd (2026-09-26T14:35:05+08:00); first 2026-09-26T10:56:17+08:00 (2 commits)
+- Late penalty: 0 days → 0% → final 3/50
+- Remarks: Mostly untouched template: 14 of the 20 TODO markers remain `[Your code here]` stubs; `QuoteOfTheDay.jsx` (all 11), `GeneralSettings.jsx` (1/1) and `quoteService.js` (4/4) have zero implementation. The only real edit is the second commit's partial `actions` array in `App.jsx` (TODOs 15–16), which is broken: it reads undefined `isDarkMode` and calls misspelled `setIsDarkmode` → `ReferenceError: isDarkMode is not defined` → blank page. `static.effect_present`/`static.theme_provider`/`static.app_actions` are template/import scaffolding, and `css.responsive_375`/`life.no_request_loop` are vacuous passes on a blank page — none credited beyond the rows above.
+
+### 04_React_My_First_App_Guminiguin_Joemer
+
+- Harness: 39 passed / 0 failed (`artifacts/wmad-302-2026-1-04_React_My_First_App_Submissions/04_React_My_First_App_Guminiguin_Joemer/report.json`)
+- Docker: up ✅, HTTP 200 ✅
+- 1. Hooks & Refs: 10/10 — three states ✅, `useRef` ✅, `inputRef={selectTagRef}` bound ✅, App dark-mode state ✅
+- 2. Lifecycle: 10/10 — both loaders on mount ✅; quote + 8 options ✅; 2 quote GETs ✅; clean console (3 template-noise entries filtered) ✅
+- 3. Mapping: 12/12 — text/author ✅, chips = `quote.tags` (2) ✅, options ✅, success highlight ✅, refresh ✅
+- 4. Async: 10/10 — quote GET ✅, `?tags=wisdom` ✅, `/tags` ✅, 500 fallback ✅, axios/try-catch/mapping ✅
+- 5. Theme: 8/8 — theme wiring ✅, toggle flipped background ✅, 375px ✅
+- Submission commit: bc0fbc567 (2026-10-10T23:39:20+08:00); first 2026-10-10T23:39:20+08:00 (1 student commit)
+- Late penalty: 9.99 days → 17.83% → final 41.09/50
+- Remarks: All 39 checks passed; no deductions. `tooltipTitle` used → empty SpeedDial aria-labels (harness falls back to `actions[0]`, no deduction). Late ~10 days.
+
+### 04_React_My_First_App_Lapas_Grylle
+
+- Harness: 39 passed / 0 failed (`artifacts/wmad-302-2026-1-04_React_My_First_App_Submissions/04_React_My_First_App_Lapas_Grylle/report.json`)
+- Docker: up ✅, HTTP 200 ✅
+- 1. Hooks & Refs: 10/10 — three states ✅, `useRef()` ✅, `inputRef` bound ✅, App dark-mode state ✅
+- 2. Lifecycle: 10/10 — both loaders on mount ✅; quote + options ✅; no loop ✅; clean console (4 template-noise entries filtered) ✅
+- 3. Mapping: 12/12 — text/author ✅, chips = `quote.tags` ✅, options ✅, success highlight ✅, refresh ✅
+- 4. Async: 10/10 — quote GET ✅, `?tags=wisdom` ✅, `/tags` ✅, 500 fallback ✅, axios/try-catch/mapping ✅
+- 5. Theme: 8/8 — theme wiring + `palette.mode` ✅, toggle flipped background ✅, 375px ✅
+- Submission commit: f7290e99a (2026-10-10T20:33:36+08:00); first 2026-10-10T20:04:44+08:00 (3 student commits)
+- Late penalty: 9.86 days → 17.6% → final 41.2/50
+- Remarks: All 39 checks passed; no deductions. Late ~9.9 days.
+
+### 04_React_My_First_App_Pedro_Riden
+
+- Harness: 39 passed / 0 failed (`artifacts/wmad-302-2026-1-04_React_My_First_App_Submissions/04_React_My_First_App_Pedro_Riden/report.json`)
+- Docker: up ✅, HTTP 200 ✅
+- 1. Hooks & Refs: 10/10 — three states ✅, `useRef()` ✅, `inputRef` bound ✅, App dark-mode state ✅
+- 2. Lifecycle: 10/10 — both loaders on mount ✅; quote + options ✅; no loop ✅; clean console (4 template-noise entries filtered) ✅
+- 3. Mapping: 12/12 — text/author ✅, chips = `quote.tags` ✅, options ✅, success highlight ✅, refresh ✅
+- 4. Async: 10/10 — quote GET ✅, `?tags=wisdom` ✅, `/tags` ✅, 500 fallback ✅, axios/try-catch/mapping ✅
+- 5. Theme: 8/8 — theme wiring + `palette.mode` ✅, toggle flipped background (screenshot dark) ✅, 375px ✅
+- Submission commit: 1e1fa3cc6 (2026-10-17T10:02:40+08:00); first student commit 2026-09-27T21:05:13+08:00 (folder relocated; commit extraction via `--follow src/App.jsx`, instructor maintenance commits excluded)
+- Late penalty: 16.42 days → 29.32% → final 35.34/50
+- Remarks: All 39 checks passed; no deductions. Direct `git log -- <folder>` shows only instructor maintenance commits after the folder move, so lateness is based on the student's latest `--follow` commit (2026-10-17) — correctly late ~16.4 days.
