@@ -2,7 +2,7 @@
 
 - Rubric: 9 tasks × 5 pts = 45 pts
 - Due: 2026-09-04 (late penalty prorated daily: 12.5%/7 days, max 62.5%)
-- Last evaluated: 2026-10-15T22:50:22+08:00
+- Last evaluated: 2026-12-14T13:36:00+08:00
 
 ## Summary
 
@@ -24,6 +24,11 @@
 | 01_JS_Fundamentals_Part1_Panpanico_Glen | 2 | 4 | 1 | 4 | 4 | 5 | 0 | 0 | 0 | 20 | 0 | 0% | 20 | on time |
 | 01_JS_Fundamentals_Part1_Sibayan_Christine | 4 | 5 | 0 | 0 | 5 | 5 | 5 | 3 | 5 | 32 | 0 | 0% | 32 | on time |
 | 01_JS_Fundamentals_Part1_Sumerbang_Marvin | 4 | 3 | 4 | 5 | 4 | 5 | 5 | 5 | 4 | 39 | 0 | 0% | 39 | on time |
+| 01_JS_Fundamentals_Part1_Guminiguin_Joemer | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 35.94 | 62.5% | 3 | late 35.94d; M02–M05 TODO |
+| 01_JS_Fundamentals_Part1_Kila-an_Karyll | 4 | 5 | 5 | 5 | 4 | 5 | 5 | 4 | 5 | 42 | 37 | 62.5% | 15.75 | late 37d |
+| 01_JS_Fundamentals_Part1_Lapas_Grylle | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 4 | 44 | 35.82 | 62.5% | 16.5 | late 35.82d |
+| 01_JS_Fundamentals_Part1_Mendoza_Cheeyene | 5 | 3 | 5 | 5 | 4 | 5 | 5 | 4 | 5 | 41 | 35.74 | 62.5% | 15.38 | late 35.74d |
+| 01_JS_Fundamentals_Part1_Pedro_Riden | 5 | 5 | 5 | 5 | 4 | 5 | 5 | 5 | 5 | 44 | 35.49 | 62.5% | 16.5 | late 35.49d |
 
 Scoring calibration applied uniformly (per prior runs): missing `typeof` numeric check in T2 → 4; truthy flags instead of `=== true` in T1/T8 → 4; `{}` reduce seed missing absent categories in T5 → 4; `attempt = 1..retries` loop (only `retries` total executions instead of initial + `retries`) in T9 → 4; `cache[key] !== undefined` re-executing on a cached `undefined` in T7 → 4. Docked to 2–3 when a primary branch/rule fails for realistic inputs (dead branch, wrong threshold, missing guard, wrong filter predicate).
 
@@ -268,3 +273,78 @@ Scoring calibration applied uniformly (per prior runs): missing `typeof` numeric
 - Submission commit: aa8737f2 (2026-08-30T21:21:50+08:00)
 - Late penalty: 0% → final 39/45
 - Remarks: no hardcoding; harness untouched.
+
+### 01_JS_Fundamentals_Part1_Guminiguin_Joemer
+- Harness: `index.js` aborts in Module 02 (`wallet.cashIn is not a function`). Isolated runs: M01 all pass; M02/M03/M04 crash at first call (`cashIn` missing, `summary.snacks` of `undefined`, `calc is not a function`); M05 2 fails ("Payment eventually succeeds on attempt 3", "Took 3 attempts to succeed").
+- T1 (evaluateAyudaEligibility): 4 — `??` used; truthy flags instead of `=== true` (returns non-boolean); no guard for `citizen == null`.
+- T2 (computeJollibeeBill): 4 — `isNaN` + `<=0` guard and `Number(toFixed(2))`; no `typeof` numeric check (numeric strings billed).
+- T3 (GCashAccount): 0 — TODO left; no `cashIn`/`sendMoney`/`getBalance` defined.
+- T4 (getBarangayName): 0 — TODO left; returns `undefined`.
+- T5 (summarizeSariSariSales): 0 — TODO left.
+- T6 (extractUniqueBarangays): 0 — TODO left.
+- T7 (memoize): 0 — TODO left.
+- T8 (createJeepneyFareCalculator): 0 — TODO left.
+- T9 (retryGcashPayment): 0 — TODO left; resolves `undefined` (both asserts fail).
+- Submission commit: 87208aa5 (2026-10-10T22:40:28+08:00)
+- Late penalty: 62.5% (35.94d, capped) → final 3/45
+- Remarks: only Module 01 attempted; no hardcoding; harness untouched.
+
+### 01_JS_Fundamentals_Part1_Kila-an_Karyll
+- Harness: all 18 asserts pass (M01 6/6, M02 4/4, M03 2/2, M04 4/4, M05 2/2).
+- T1 (evaluateAyudaEligibility): 4 — `??` used; truthy `||` expression returns non-boolean instead of `=== true` comparisons.
+- T2 (computeJollibeeBill): 5 — `typeof` + `isNaN` + `<=0` guards, `Number(toFixed(2))`.
+- T3 (GCashAccount): 5 — methods on constructor, `return this` chaining, ₱15 fee, exact `Error("Insufficient GCash Balance")`, `"₱XXX.XX"`.
+- T4 (getBarangayName): 5 — `?.` chain with `??` fallback.
+- T5 (summarizeSariSariSales): 4 — blocklist filter + `reduce`; `{}` seed lacks the three preset keys.
+- T6 (extractUniqueBarangays): 5 — `flatMap` + `Set` + `sort`.
+- T7 (memoize): 5 — `JSON.stringify` key + `hasOwnProperty` (cached `undefined` handled).
+- T8 (createJeepneyFareCalculator): 4 — closure, `Math.max(0, d-4)`, ₱1.75/km, rounded; truthy flag instead of `=== true`.
+- T9 (retryGcashPayment): 5 — `attempt = 0..retries` = initial + `retries` executions, delay between tries, final error rethrown.
+- Submission commit: ed09f9be (2026-10-11T23:57:57+08:00)
+- Late penalty: 62.5% (37.00d, capped) → final 15.75/45
+- Remarks: no hardcoding; harness untouched.
+
+### 01_JS_Fundamentals_Part1_Lapas_Grylle
+- Harness: all 18 asserts pass.
+- T1 (evaluateAyudaEligibility): 5 — `??` default, strict `=== true` comparisons.
+- T2 (computeJollibeeBill): 5 — `typeof` + `Number.isNaN` + `<=0` guards, strict `=== true`, `Number(toFixed(2))`.
+- T3 (GCashAccount): 5 — `return this`, ₱15 fee, exact error message, ₱ formatting.
+- T4 (getBarangayName): 5 — `?.` chain + `??` fallback.
+- T5 (summarizeSariSariSales): 5 — filter + `reduce` with `{ snacks: 0, drinks: 0, canned: 0 }` seed.
+- T6 (extractUniqueBarangays): 5 — `flatMap` + `Set` + `sort`.
+- T7 (memoize): 5 — `JSON.stringify` key + `key in cache` (cached `undefined` handled).
+- T8 (createJeepneyFareCalculator): 5 — closure, `Math.max(0, d-4)`, strict `=== true`, rounded Number.
+- T9 (retryGcashPayment): 4 — `attempt = 0..retries-1` gives only `retries` total executions (probe: 3 executions with `retries = 3`; spec = initial + retries).
+- Submission commit: de7459ad (2026-10-10T19:43:18+08:00)
+- Late penalty: 62.5% (35.82d, capped) → final 16.5/45
+- Remarks: no hardcoding; harness untouched.
+
+### 01_JS_Fundamentals_Part1_Mendoza_Cheeyene
+- Harness: all 18 asserts pass.
+- T1 (evaluateAyudaEligibility): 5 — `??` default, strict `=== true` comparisons.
+- T2 (computeJollibeeBill): 3 — `typeof` + `isNaN` guard but `<= 0` missing (`computeJollibeeBill(-50, false)` → `-56`, spec requires 0); truthy flag; rounding correct.
+- T3 (GCashAccount): 5 — `return this`, ₱15 fee, exact error message, ₱ formatting.
+- T4 (getBarangayName): 5 — `?.` chain + `??` fallback.
+- T5 (summarizeSariSariSales): 4 — filter + `reduce`; `{}` seed lacks preset keys.
+- T6 (extractUniqueBarangays): 5 — `Set` + `sort` over `flatMap`.
+- T7 (memoize): 5 — `JSON.stringify` key + `!(key in cache)` (probe: cached `undefined` executes once).
+- T8 (createJeepneyFareCalculator): 4 — closure, `Math.max(0, d-4)`, ₱1.75/km, rounded; truthy flag instead of `=== true`.
+- T9 (retryGcashPayment): 5 — `attempt = 0..retries` = initial + `retries`, delay, final error rethrown.
+- Submission commit: e127795b (2026-10-10T17:46:29+08:00)
+- Late penalty: 62.5% (35.74d, capped) → final 15.38/45
+- Remarks: no hardcoding; harness untouched.
+
+### 01_JS_Fundamentals_Part1_Pedro_Riden
+- Harness: all 18 asserts pass. Files are CRLF; `index.js` logic identical to starter (line endings only).
+- T1 (evaluateAyudaEligibility): 5 — `??` default, strict `=== true`, defensive `?.`.
+- T2 (computeJollibeeBill): 5 — `typeof` + `Number.isFinite` + `<=0` guards, strict `=== true`, `Number(toFixed(2))`.
+- T3 (GCashAccount): 5 — `return this`, ₱15 fee, exact error message, ₱ formatting.
+- T4 (getBarangayName): 5 — `?.` chain + `??` fallback.
+- T5 (summarizeSariSariSales): 4 — filter + `reduce`; `{}` seed lacks preset keys (categories still keyed when present).
+- T6 (extractUniqueBarangays): 5 — `flatMap` (+ `?? []`), `Set`, `localeCompare` sort.
+- T7 (memoize): 5 — `JSON.stringify` key + `Map.has` (cached `undefined` handled).
+- T8 (createJeepneyFareCalculator): 5 — closure, `Math.max(0, d-4)`, strict `=== true`, rounded Number.
+- T9 (retryGcashPayment): 5 — `attempt = 0..` with `attempt >= retries` bail = initial + `retries` executions, delay, final error rethrown.
+- Submission commit: 497fdd9b (2026-10-10T11:50:01+08:00)
+- Late penalty: 62.5% (35.49d, capped) → final 16.5/45
+- Remarks: `// Task N Assertions` comments stripped from `01_fundamentals.js`, but all assertions are intact (verified byte-equal after CRLF normalization) — not tampering; no hardcoding.
