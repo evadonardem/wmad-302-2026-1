@@ -1,5 +1,5 @@
 # 00_JS_Test_Run Activity Scores & Evaluation Report
-> **Generated:** 2026-10-14 12:49 | **Repository Root:** `/home/dmedrano/wmad-302-2026-1-00_JS_Test_Run_Submissions`
+> **Generated:** 2026-10-14 12:49 | **Last Incremental Re-run:** 2026-12-14 13:13 | **Repository Root:** `/home/dmedrano/wmad-302-2026-1-00_JS_Test_Run_Submissions`
 
 ## Activity & Grading Overview
 - **Activity:** `00_JS_Test_Run` (JavaScript Environment Smoke Test & Hello World)
@@ -7,16 +7,16 @@
 - **Prescribed Deadline:** **2026-08-22 23:59 UTC+08:00** (22-Aug)
 - **Late Policy Formula:** **12.5% deduction** on score per week late, capped at a maximum of **62.5%** (5 weeks).
   - *Note: Evaluated against the student's initial submission commit; follow-up instructional commits are noted.*
-- **Audit Status:** 0 previously evaluated, 18 newly evaluated.
+- **Audit Status:** 18 previously evaluated, 2 newly evaluated.
 
 ### Class Statistics
-- **Total Submissions:** 18
-- **On-Time Submissions:** 8 (44%) | **Late Submissions:** 10 (56%)
-- **Class Average (Raw Score):** **9.56 / 10**
-- **Class Average (Final Score after Late Penalty):** **8.44 / 10**
-- **Perfect Final Scores (10/10):** 6 (33%)
-- **Passed (>= 7.5/10):** 16 (89%)
-- **Lower Quartile / Needs Revision (< 7.5/10):** 2 (11%)
+- **Total Submissions:** 20
+- **On-Time Submissions:** 9 (45%) | **Late Submissions:** 11 (55%)
+- **Class Average (Raw Score):** **9.55 / 10**
+- **Class Average (Final Score after Late Penalty):** **8.36 / 10**
+- **Perfect Final Scores (10/10):** 6 (30%)
+- **Passed (>= 7.5/10):** 17 (85%)
+- **Lower Quartile / Needs Revision (< 7.5/10):** 3 (15%)
 
 ---
 
@@ -42,6 +42,8 @@
 | 16 | **Pedro Riden** | `00_JS_Test_Run_Pedro_Riden` | 8 | 2026-10-03 13:23 | -62.5% (5 wk late) | **3 / 10** | ❌ Revise | • Missing file `.dockerignore` (-0.5)<br>• Missing file `docker-compose.yml` (-0.5)<br>• Non-standard compose file `docker-compose.yaml` instead of `docker-compose.yml` (-0.5)<br>• Malformed ignore file `.dockerignore.js` instead of `.dockerignore` (-0.5) |
 | 17 | **Christine Sibayan** | `00_JS_Test_Run_Sibayan_Christine` | 10 | 2026-09-02 21:24 | -25.0% (2 wk late) | **7.5 / 10** | ⚠️ Passed | Clean submission |
 | 18 | **Marvin Sumerbang** | `00_JS_Test_Run_Sumerbang_Marvin` | 10 | 2026-08-22 07:02 <i>(follow-up)</i> | 0% (On-Time) | **10 / 10** | ✅ Passed (10/10) | Clean submission |
+| 19 | **Jessica Ebanio** | `00_JS_Test_Run_Ebanio_Jessica` | 10 | 2026-09-09 13:05 | -37.5% (3 wk late) | **6.25 / 10** | ⚠️ Passed (Late) | Clean submission |
+| 20 | **Glen Panpanico** | `00_JS_Test_Run_Panpanico_Glen` | 9 | 2026-08-22 18:42 | 0% (On-Time) | **9 / 10** | ⚠️ Passed | • Spelling typo: Wellcome (typo for Welcome) (-0.5)<br>• Spelling typo: javaScript casing (should be JavaScript) (-0.5) |
 
 ---
 
@@ -185,3 +187,26 @@ Welcome to the JavaScript language!
   ```
 - **Rubric & Quality Feedback:**
   - Code and files match all specifications.
+
+### Jessica Ebanio (`00_JS_Test_Run_Ebanio_Jessica`)
+- **Final Score:** **6.25 / 10** (Raw: 10 / 10)
+- **Submission Date:** 2026-09-09 13:05 | **Late Penalty:** -37.5% (3 week(s) late)
+- **Console Output:**
+  ```text
+  Hi! Jessica Ebanio
+Welcome to JavaScript language!
+  ```
+- **Rubric & Quality Feedback:**
+  - Code and files match all specifications.
+
+### Glen Panpanico (`00_JS_Test_Run_Panpanico_Glen`)
+- **Final Score:** **9 / 10** (Raw: 9 / 10)
+- **Submission Date:** 2026-08-22 18:42 | **Late Penalty:** -0.0% (0 week(s) late)
+- **Console Output:**
+  ```text
+  Hi! Glen Panpanico
+Wellcome to javaScript language
+  ```
+- **Rubric & Quality Feedback:**
+  - Spelling typo: Wellcome (typo for Welcome) (-0.5)
+  - Spelling typo: javaScript casing (should be JavaScript) (-0.5)
